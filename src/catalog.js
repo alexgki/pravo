@@ -7,6 +7,8 @@ function node(tag, text, parent) {
   return item;
 }
 function link(text, url, parent) {
+  if ([...parent.querySelectorAll("a")].some((a) => a.textContent === text))
+    return;
   const a = node("a", text, parent);
   a.href = url;
   a.target = "_blank";
@@ -14,7 +16,7 @@ function link(text, url, parent) {
 }
 function references(i) {
   const box = $("links");
-  box.replaceChildren();
+
   const number = [491, 354, 290, 290][i] || data[i][4].match(/№ (\d+)/)?.[1];
   const point = data[i][8] || [12, 22, 15, 15][i];
   for (const d of catalog) {
@@ -54,18 +56,31 @@ const practice = [
   [40, "Ограничение услуг за долги"],
   [41, "Исковая давность"],
 ];
+const caseNames = {
+  "73-КГ26-9-К8": "Плата за отопление помещений жилого дома",
+  "51-КГПР25-9-К8": "Выкуп помещения в аварийном доме коридорного типа",
+  "309-ЭС25-9580": "Оплата ресурса в специализированном жилом фонде",
+  "18-КГ24-10-К4": "Размещение отходов на муниципальной земле",
+  "70-КГ24-4-К7": "Права бывшего члена семьи при изъятии жилья",
+  "305-ЭС24-20(2)": "Изменение нормативов состава сточных вод",
+  "307-ЭС23-21942": "Учёт электроэнергии в аварийных домах",
+  "305-ЭС24-351": "Обоснование расчётного способа учёта ресурса",
+  "309-ЭС23-23873": "Временная управляющая организация и реестр лицензий",
+};
 let scope = 0;
 function showGuidance(q, list) {
   const bar = $("filters");
   bar.replaceChildren();
-  ["Все материалы", "Нормы ЖК РФ", "Разъяснения ВС РФ"].forEach((name, i) => {
-    const button = node("button", name, bar);
-    button.setAttribute("aria-pressed", i === scope);
-    button.onclick = () => {
-      scope = i;
-      render();
-    };
-  });
+  ["Все материалы", "Нормы ЖК РФ", "Пленум ВС РФ", "Обзоры ВС РФ"].forEach(
+    (name, i) => {
+      const button = node("button", name, bar);
+      button.setAttribute("aria-pressed", i === scope);
+      button.onclick = () => {
+        scope = i;
+        render();
+      };
+    },
+  );
   for (const [kind, items] of [guidance, practice].entries()) {
     if (scope && scope !== kind + 1) continue;
     for (const [num, name] of items) {
@@ -84,6 +99,30 @@ function showGuidance(q, list) {
       node("small", label, title);
       node("p", text, card);
       link("Читать документ полностью ↗", doc.url, card);
+    }
+  }
+  if (scope === 0 || scope === 3) {
+    for (const doc of catalog.filter((d) =>
+      d.url.includes("/sud/obzor-sudebnoi-"),
+    )) {
+      let start = 0;
+      doc.rows.forEach((row, i) => {
+        if (!row.startsWith("Определение N ")) return;
+        const text = doc.rows[start];
+        start = i + 1;
+        const number = row.replace("Определение N ", "");
+        const name = caseNames[number] || row;
+        if (!fold([doc.title, text, row, name].join(" ")).includes(q)) return;
+        const card = node("details", "", list);
+        const title = node("summary", name, card);
+        node(
+          "small",
+          row + " · " + doc.title.match(/N [0-9]+ .[0-9]{4}./)?.[0],
+          title,
+        );
+        node("p", text, card);
+        link("Открыть обзор ВС РФ ↗", doc.url, card);
+      });
     }
   }
   $("stats").textContent =
@@ -154,7 +193,7 @@ function page(i) {
     "Разъяснения",
   ][i];
   $("sub").textContent = [
-    "Подготовьте ответ жителю с опорой на нормы ЖКХ",
+    "Рабочее место инспектора · Разбор обращений по вопросам ЖКХ",
     "Федеральная подборка и указатель статей ЖК РФ",
     "Выборка актов Верховного и Конституционного судов РФ",
     "Выберите тему для просмотра текста",

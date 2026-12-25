@@ -2,7 +2,7 @@ name: Publish application
 on:
   push:
     branches: [main]
-    paths: [index.html, .github/workflows/pages.yml]
+    paths: [index.html, "vendor/**", .github/workflows/pages.yml]
   workflow_dispatch:
   workflow_run:
     workflows: ["Refresh legal library"]
@@ -28,7 +28,7 @@ jobs:
           ref: main
           persist-credentials: false
       - uses: actions/configure-pages@v5
-      - run: mkdir public && cp index.html public/
+      - run: mkdir public && cp -r index.html vendor public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public

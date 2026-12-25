@@ -49,12 +49,8 @@ data.forEach((d, i) => {
   );
 });
 function detect() {
-  const s = $("appeal")
-    .value.toLowerCase()
-    .replaceAll("ё", "е")
-    .replace(/[^а-я0-9]+/g, " ")
-    .trim();
-  return s ? data.filter((d) => d[3](s)) : [];
+  const chunks = parts().map(normal);
+  return data.filter((d) => chunks.some((s) => d[3](s)));
 }
 function reset() {
   $("danger").hidden = !/запах.{0,10}газ|пахнет газ|утечк.{0,12}газ/i.test(
@@ -66,22 +62,33 @@ function reset() {
     matches.length === 1
       ? "Авто — " + matches[0][0]
       : "Определить автоматически";
-  $("hint").textContent = manual
-    ? "Тема выбрана вручную. Для автоматического подбора выберите первый пункт."
-    : !$("appeal").value.trim()
-      ? "Тема появится при вводе текста."
-      : matches.length === 1
-        ? "Тема определена автоматически. Вы можете изменить её в списке."
-        : matches.length
-          ? "Найдено несколько тем — " +
-            matches.map((d) => d[0]).join(", ") +
-            ". Выберите одну для ответа."
-          : "Совпадений пока нет. Уточните вопрос или выберите подходящую тему из списка.";
+  issues();
+  $("hint").textContent =
+    "Распознано тем — " +
+    matches.length +
+    ". Отметьте нужные вопросы и внесите результаты проверки.";
   $("result").hidden = true;
   $("error").textContent = "";
-  $("count").textContent = $("appeal").value.length + "/8000";
+  $("count").textContent = $("appeal").value.length + "/100000";
 }
 function choose(i) {
+  if (
+    (dirty || ($("appeal").value && $("progress").textContent)) &&
+    !confirm("Очистить карточку и загруженный текст?")
+  )
+    return;
+  dirty = false;
+  extraTopics.clear();
+  for (const id of ["reg", "dateIn", "action", "draft"]) $(id).value = "";
+  for (const id of [
+    "issues",
+    "deadline",
+    "progress",
+    "basis",
+    "links",
+    "evidence",
+  ])
+    $(id).replaceChildren();
   page(0);
   $("appeal").value = data[i]?.[2] || "";
   $("topic").value = -1;
@@ -92,23 +99,6 @@ $("clearBtn").onclick = () => choose(-1);
 $("appeal").oninput = () => {
   if (!$("appeal").value.trim()) $("topic").value = -1;
   reset();
-};
-for (let id of ["topic", "tone"]) $(id).oninput = reset;
-$("make").onclick = () => {
-  let s = $("appeal").value.trim().toLowerCase(),
-    matches = detect(),
-    d = data[$("topic").value] || (matches.length === 1 && matches[0]);
-  if (!s || !d) {
-    $("error").textContent = !s
-      ? "Введите текст обращения."
-      : "Выберите одну тему вручную. Для других вопросов шаблон пока не загружен.";
-    return;
-  }
-  $("basis").textContent = d[0] + ". " + d[6];
-  references(data.indexOf(d));
-  $("draft").value = reply(d, $("tone").selectedIndex);
-  $("result").hidden = false;
-  $("result").scrollIntoView({ behavior: "smooth" });
 };
 $("copy").onclick = async () => {
   try {

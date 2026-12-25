@@ -367,3 +367,76 @@ summary small {
     font-size: 18px;
   }
 }
+.upload,
+.issue {
+  background: #f1f7fa;
+  padding: 14px;
+  border-radius: 12px;
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+.upload label,
+.issue label {
+  margin: 4px 0 8px;
+}
+.upload input[type="file"] {
+  padding: 6px;
+  margin-bottom: 6px;
+}
+input::file-selector-button {
+  border: 0;
+  background: #08796c;
+  color: white;
+  border-radius: 6px;
+  padding: 9px;
+  cursor: pointer;
+}
+input[type="checkbox"] {
+  width: auto;
+  accent-color: #08796c;
+}
+.issue textarea,
+#action {
+  min-height: 74px;
+  margin-top: 8px;
+}
+#progress,
+#paper {
+  white-space: pre-wrap;
+}
+#paper {
+  display: none;
+}
+#draft {
+  min-height: 465px;
+}
+#basis,
+#evidence {
+  font-size: 14px;
+}
+#links,
+.row {
+  flex-wrap: wrap;
+}
+.grid > * {
+  min-width: 0;
+}
+#progress,
+#deadline {
+  color: #075e56;
+  font-size: 14px;
+}
+@media print {
+  header,
+  main > *:not(#paper) {
+    display: none !important;
+  }
+  #paper {
+    display: block;
+    color: black;
+    font: 12pt/1.5 serif;
+  }
+  body {
+    background: white;
+  }
+}

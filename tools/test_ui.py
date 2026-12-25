@@ -18,20 +18,22 @@ with sync_playwright() as pw:
     page.click('nav button:nth-of-type(2)')
     page.fill('#query','Статья 36. Право собственности')
     page.wait_for_timeout(500)
-    assert page.locator('summary').count()>=1
+    assert page.locator('#list summary').count()>=1
     page.click('nav button:nth-of-type(3)')
-    assert page.locator('summary').count()>=6
+    assert page.locator('#list summary').count()>=6
     page.fill('#query','независимо от факта пользования')
     page.wait_for_timeout(500)
-    page.locator('summary').first.click()
+    page.locator('#list summary').first.click()
     page.get_by_text('12. Наниматели',exact=False).first.wait_for()
     page.set_viewport_size(dict(width=360,height=800))
     assert page.evaluate('document.body.scrollWidth')<=360
     assert not errors,errors
     print('OK')
     page.click('#guide')
-    assert page.locator('#list details').count()==21
+    assert page.locator('#list details').count()==30
     page.click('#filters button:last-child')
+    assert page.locator('#list details').count()==9
+    page.click('#filters button:nth-child(3)')
     assert page.locator('#list details').count()==13
     assert page.evaluate('document.body.scrollWidth')<=360
     page.click('nav button:first-of-type')

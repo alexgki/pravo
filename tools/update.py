@@ -7,6 +7,24 @@ from bs4 import BeautifulSoup
 def clean(node):
     return ' '.join(node.get_text().split())
 
+
+def excerpts(url,title,rows):
+    reviews = {
+        '3-2026': ['73-КГ26-9-К8','51-КГПР25-9-К8'],
+        '1-2026': ['309-ЭС25-9580'],
+        '4-2025': ['18-КГ24-10-К4'],
+        '3-2025': ['70-КГ24-4-К7','305-ЭС24-20(2)'],
+        '1-2025': ['307-ЭС23-21942','305-ЭС24-351','309-ЭС23-23873'],
+    }
+    if '/sud/obzor-sudebnoi-praktiki-' not in url:
+        return title,rows
+    selected=[]
+    for number in reviews[url.rstrip('/').split('-n-')[-1]]:
+        end=rows.index('Определение N '+number)
+        start=next(i for i in range(end-1,-1,-1) if re.match(r'^\d+\. ',rows[i]))
+        selected.extend(rows[start:end+1])
+    return title+' · Выдержки по ЖКХ',selected
+
 def parse(raw, url):
     if 'consultant.ru' in url:
         soup = BeautifulSoup(raw, 'html.parser')
@@ -29,7 +47,7 @@ def parse(raw, url):
     rows = [r for r in rows if r]
     if len(rows)<15 or sum(map(len,rows))<4000:
         raise ValueError(title)
-    return title,rows
+    return excerpts(url,title,rows)
 
 def update():
     old = Path('data/catalog.json')
