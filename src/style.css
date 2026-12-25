@@ -440,9 +440,138 @@ input[type="checkbox"] {
     background: white;
   }
 }
-#coverage:not(:empty){padding:12px 0;font-weight:bold;color:#08675e}
-.issue blockquote{margin:8px 0 14px;padding:4px 12px;border-left:3px solid #65bdae;white-space:pre-wrap}
-.issue input:not([type=checkbox]){margin:4px 0}
-.issue .caption{font-weight:bold}
-.issue.excluded>:not(label):not(blockquote){display:none}
-#draft{min-height:570px}
+.hero {
+  padding: 15px 0;
+}
+.hero svg {
+  width: 24%;
+}
+h1 {
+  font-size: 26px;
+}
+#formPage {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+#formPage article {
+  padding: 18px;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#formPage article b {
+  font-size: 18px;
+}
+#formPage textarea:is(#draft, #appeal) {
+  margin: 0;
+  min-height: 170px;
+  height: clamp(180px, calc(100dvh - 420px), 620px);
+  flex: auto;
+  resize: vertical;
+}
+#formPage #draft {
+  line-height: 1.55;
+}
+.controls,
+.tools,
+#tabs {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.tools {
+  flex-wrap: wrap;
+}
+.tools button,
+#tabs button {
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #edf4fa;
+  font-size: 14px;
+}
+.tools button:hover,
+#tabs [aria-pressed="true"] {
+  color: white;
+  background: #08796c;
+}
+.controls select,
+.controls button {
+  padding: 11px 8px;
+  margin: 0;
+  font-size: 14px;
+}
+.controls select {
+  width: 42%;
+}
+.controls button {
+  flex: 1;
+}
+#tabs,
+#error:empty,
+#basis:empty {
+  display: none;
+}
+dialog {
+  border: none;
+  border-radius: 18px;
+  color: inherit;
+  width: min(560px, 94vw);
+  max-height: 85dvh;
+  padding: 22px;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #10264177;
+}
+dialog > .row:first-child {
+  position: sticky;
+  top: -22px;
+  background: white;
+  padding: 8px 0;
+  z-index: 2;
+}
+#examples {
+  max-height: 45dvh;
+}
+footer {
+  margin: 12px 0;
+}
+@media (max-width: 850px) {
+  #formPage {
+    grid-template-columns: 100%;
+    gap: 8px;
+  }
+  #tabs {
+    display: flex;
+  }
+  #tabs button {
+    flex: 1;
+    justify-content: center;
+  }
+  #formPage.show-answer #inputPanel,
+  #formPage:not(.show-answer) #result {
+    display: none;
+  }
+  #formPage article {
+    padding: 12px;
+    gap: 8px;
+  }
+  #formPage textarea:is(#draft, #appeal) {
+    height: clamp(180px, calc(100dvh - 460px), 460px);
+  }
+  #formPage #draft {
+    height: 55dvh;
+  }
+  .tools button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .hero {
+    padding: 10px 0;
+  }
+  #sub {
+    display: none;
+  }
+}

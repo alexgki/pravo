@@ -11,6 +11,7 @@ with sync_playwright() as pw:
     page.set_default_timeout(5000)
     page.set_content(Path('index.html').read_text())
     for i in range(4):
+        page.click('[data-open="samples"]')
         page.locator('.example').nth(i).click()
         assert page.evaluate('i=>detect().includes(data[i])',i)
         page.click('#make')
@@ -37,8 +38,11 @@ with sync_playwright() as pw:
     assert page.locator('#list details').count()==13
     assert page.evaluate('document.body.scrollWidth')<=360
     page.click('nav button:first-of-type')
-    page.select_option('#group','3')
+    page.click("#incoming")
+    page.click('[data-open="samples"]')
+    page.select_option('#group' ,'3')
     assert page.locator('.example:visible').count()==4
+    page.evaluate("document.getElementById('samples').close()")
     failures=page.evaluate("""()=>data.flatMap((d,i)=>{
       choose(i);
       const matches=detect();
@@ -47,6 +51,7 @@ with sync_playwright() as pw:
       $('draft').value.includes(d[5]) && $('links').querySelector('a') ? []:[d[0]]
     })""")
     assert not failures,failures
+    page.click('#incoming')
     page.fill('#appeal','Пахнет газом')
     assert page.is_visible('#danger')
     assert not errors,errors
@@ -62,19 +67,21 @@ with sync_playwright() as pw:
     assert not errors,errors
     print('New directions OK')
 
-    page.fill('#appeal','1. В январе в квартире холодно. 2. В феврале снова холодно. Прошу сделать перерасчёт, провести проверку и выдать предписание. Как поменять адрес доставки? Где взять архив?')
-    assert page.evaluate('analyse().map(r=>r.id)')==[1,1,39,46,47,-1,-1]
-    page.locator('.decision').nth(0).fill('Решение за январь')
-    page.locator('.reason').nth(0).fill('Акт 25.01.2026')
-    page.locator('.step').nth(0).fill('Действия по январю')
+    assert page.is_visible('#draft') and not page.is_visible('#appeal')
+    page.click('#incoming')
+    page.fill('#appeal','В январе было холодно. В феврале снова холодно, прошу провести проверку и выдать предписание. Как получить перерасчёт? Где архив?')
+    assert len(page.evaluate("parts()"))==2
+    assert page.locator('.issue').count()==0
     page.click('#make')
-    draft=page.input_value('#draft')
-    assert draft.index('Решение за январь')<draft.index('Акт 25.01.2026')<draft.index('Действия по январю')<draft.index('2. Слабое отопление')
-    assert 'пункте 15 приложения' in draft and 'Где взять архив' in draft
-    assert '2, 3, 4, 5, 6, 7' in page.inner_text('#basis')
-    page.fill('#appeal','Запах газа. В ГИС ЖКХ нет квитанции.')
-    assert 'Решение за январь' not in page.locator('.decision').first.input_value()
+    assert 'не распознана' in page.inner_text('#basis')
+    assert page.evaluate('document.body.scrollWidth')<=360
+    page.set_viewport_size(dict(width=1366,height=768))
+    assert page.is_visible('#appeal') and page.is_visible('#draft')
+    page.fill('#appeal',('В квартире холодно. Батареи холодные. Как получить перерасчёт?\n'*300))
+    page.select_option('#tone',index=0)
+    page.click('#make')
+    assert page.input_value('#draft').count("Для проверки качества отопления")==1
+    assert page.evaluate("document.querySelector('#make').getBoundingClientRect().bottom")<=768
+    print(page.evaluate("document.body.scrollHeight"))
     assert not errors,errors
-    page.fill('#appeal','Заявка № 12. Прошу проверить начисления.')
-    assert '№ 12' in page.evaluate('parts()[0]')
-    print('Argument coverage OK')
+    print("Compact layout OK")

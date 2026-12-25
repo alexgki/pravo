@@ -52,18 +52,7 @@ function reset() {
   $("danger").hidden = !/запах.{0,10}газ|пахнет газ|утечк.{0,12}газ/i.test(
     $("appeal").value,
   );
-  const matches = detect(),
-    manual = $("topic").value !== "-1";
-  $("topic").options[0].textContent =
-    matches.length === 1
-      ? "Авто — " + matches[0][0]
-      : "Определить автоматически";
-  issues();
-  $("hint").textContent =
-    "Распознано тем — " +
-    matches.length +
-    ". Проверьте разделение на доводы и уточните темы. Снимите отметку с приветствий и служебных строк.";
-  $("result").hidden = true;
+  stale();
   $("error").textContent = "";
   $("count").textContent = $("appeal").value.length + "/100000";
 }
@@ -74,17 +63,13 @@ function choose(i) {
   )
     return;
   dirty = false;
-  extraTopics.clear();
+  view(false);
+  $("facts").value = "";
+  $("topic").value = -1;
   for (const id of ["reg", "dateIn", "action", "draft"]) $(id).value = "";
-  for (const id of [
-    "issues",
-    "deadline",
-    "progress",
-    "basis",
-    "links",
-    "evidence",
-  ])
+  for (const id of ["deadline", "progress", "basis", "links", "evidence"])
     $(id).replaceChildren();
+  $("samples").close();
   page(0);
   $("appeal").value = data[i]?.[2] || "";
   $("topic").value = -1;
@@ -95,7 +80,6 @@ $("clearBtn").onclick = () => choose(-1);
 $("appeal").oninput = () => {
   if (!$("appeal").value.trim()) {
     $("topic").value = -1;
-    extraTopics.clear();
   }
   reset();
 };
