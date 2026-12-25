@@ -275,3 +275,95 @@ nav {
 #stats {
   margin-top: 12px;
 }
+nav {
+  gap: 20px;
+  justify-content: space-between;
+}
+#guide {
+  max-width: 246px;
+  font-size: 14px;
+  line-height: 1.35;
+  padding: 12px 0;
+}
+#examples {
+  max-height: 335px;
+  overflow: auto;
+  margin-top: 12px;
+}
+#group {
+  margin: 8px 0;
+}
+#total {
+  background: #e2f6f2;
+  color: #08675e;
+  padding: 4px 10px;
+  border-radius: 20px;
+  white-space: nowrap;
+  margin-bottom: 16px;
+}
+#filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+#filters button {
+  padding: 7px 13px;
+  border-radius: 20px;
+  background: #eff4fa;
+  font-size: 14px;
+}
+#filters [aria-pressed="true"] {
+  background: #08796c;
+  color: white;
+}
+summary small {
+  display: block;
+  color: #08796c;
+  font-weight: 400;
+  margin: 5px 0 0 18px;
+}
+#danger {
+  background: #ffebe6;
+  padding: 14px;
+  color: #8b2f17;
+  border-radius: 10px;
+}
+@media (max-width: 1050px) {
+  nav {
+    gap: 10px;
+    justify-content: flex-start;
+  }
+  nav button {
+    font-size: 13px;
+  }
+  strong {
+    margin-right: 0;
+  }
+  #guide {
+    max-width: 100%;
+    padding: 5px 0 10px;
+  }
+}
+@media (max-width: 850px) {
+  nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  strong,
+  #guide {
+    grid-column: span 2;
+  }
+  nav button {
+    padding: 4px 0;
+  }
+  #guide {
+    font-size: 13px;
+  }
+  .grid > * {
+    min-width: 0;
+  }
+  h2 {
+    font-size: 18px;
+  }
+}

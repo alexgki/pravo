@@ -29,3 +29,23 @@ with sync_playwright() as pw:
     assert page.evaluate('document.body.scrollWidth')<=360
     assert not errors,errors
     print('OK')
+    page.click('#guide')
+    assert page.locator('#list details').count()==21
+    page.click('#filters button:last-child')
+    assert page.locator('#list details').count()==13
+    assert page.evaluate('document.body.scrollWidth')<=360
+    page.click('nav button:first-of-type')
+    page.select_option('#group','3')
+    assert page.locator('.example:visible').count()==4
+    failures=page.evaluate("""()=>data.flatMap((d,i)=>{
+      choose(i);
+      const matches=detect();
+      $('make').click();
+      return matches.length===1 && matches[0]===d && !$('result').hidden &&
+      $('draft').value.includes(d[5]) && $('links').querySelector('a') ? []:[d[0]]
+    })""")
+    assert not failures,failures
+    page.fill('#appeal','Пахнет газом')
+    assert page.is_visible('#danger')
+    assert not errors,errors
+    print('Topics and guidance OK')

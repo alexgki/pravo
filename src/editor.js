@@ -25,6 +25,22 @@ function reply(d, formal) {
     (d === data[0] ? "\n\n" + ruling : "")
   );
 }
+groups.forEach((name, i) => $("group").add(new Option(name, i)));
+function filterExamples() {
+  const q = fold($("find").value.trim()),
+    g = +$("group").value;
+  let count = 0;
+  document.querySelectorAll(".example").forEach((btn, i) => {
+    const d = data[i];
+    btn.hidden =
+      !!(g && categories[i] !== g) ||
+      !fold(d[0] + " " + d[2] + " " + d[4]).includes(q);
+    if (!btn.hidden) count++;
+  });
+  $("total").textContent = count + " / " + data.length;
+  $("examples").scrollTop = 0;
+}
+$("group").onchange = $("find").oninput = filterExamples;
 data.forEach((d, i) => {
   $("topic").add(new Option(d[0], i));
   $("examples").insertAdjacentHTML(
@@ -41,6 +57,9 @@ function detect() {
   return s ? data.filter((d) => d[3](s)) : [];
 }
 function reset() {
+  $("danger").hidden = !/запах.{0,10}газ|пахнет газ|утечк.{0,12}газ/i.test(
+    $("appeal").value,
+  );
   const matches = detect(),
     manual = $("topic").value !== "-1";
   $("topic").options[0].textContent =

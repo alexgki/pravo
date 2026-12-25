@@ -1,17 +1,17 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ЖКХ.ПРАВО</title>
 <style>__CSS__</style>
-<header><nav><strong>▥ ЖКХ<span>.ПРАВО</span></strong><button class="active">Конструктор ответа</button><button>Правовая база</button><button>Практика</button><button>Шаблоны</button><small>Управляющая организация</small></nav></header>
+<header><nav><strong>▥ ЖКХ<span>.ПРАВО</span></strong><button class="active">Конструктор ответа</button><button>Правовая база</button><button>Практика</button><button>Шаблоны</button><button id="guide">Разъяснения законодателя и правоприменителя</button></nav></header>
 <main><div class="hero"><h1 id="heading"></h1><div class="muted" id="sub"></div>
 <svg viewBox="0 0 410 136" fill="#dfebf6" stroke="#90adc8" stroke-width="1.2"><defs><pattern id="win" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M4 4h6v8H4z" fill="#fff"/></pattern></defs><circle cx="288" cy="80" r="67" fill="#cfedea" stroke="none"/><g id="houses"></g><path d="M0 135H410M35 64h38m257-28h41M100 30h43"/><g fill="#94d5ca"><circle cx="65" cy="111" r="14"/><circle cx="180" cy="105" r="19"/><circle cx="356" cy="110" r="16"/></g><path d="M65 110v25m115-32v32m176-25v25"/></svg></div>
 <section id="formPage" class="grid"><div><article><div class="row"><b>Текст обращения</b><button class="link" id="clearBtn">Очистить</button></div>
 <textarea id="appeal" maxlength="8000" aria-label="Текст обращения" placeholder="Вставьте обращение жителя или выберите пример…"></textarea>
 <div class="row"><small>Удалите ФИО, адрес и другие личные данные</small><small id="count"></small></div>
-<label for="topic">Тема обращения</label><select id="topic"><option value="-1">Определить автоматически</option></select>
+<div id="danger" role="alert" hidden>При запахе газа немедленно выйдите из помещения. Не трогайте выключатели. Позвоните 104 или 112 из безопасного места.</div><label for="topic">Тема обращения</label><select id="topic"><option value="-1">Определить автоматически</option></select>
 <div id="hint" role="status" class="muted" style="margin-top:7px"></div>
 <label for="tone">Стиль ответа</label><select id="tone"><option>Простым языком</option><option>Официальный</option></select>
 <button class="primary" id="make">Подготовить ответ　 →</button><p id="error" role="alert"></p></article>
 <article id="result" hidden><h2>Проект ответа</h2><div id="basis"></div><div id="links"></div><textarea id="draft" aria-label="Проект ответа"></textarea><div class="row"><button class="link" id="copy">Копировать</button><button class="link" id="save">Скачать .txt ↓</button></div></article></div>
-<aside><article><h2>Примеры обращений</h2><div id="examples"></div></article><div class="note"><b>Перед отправкой</b><p>Сверьте факты, редакцию норм на дату события и применимость судебной практики. Ответ можно отредактировать.</p></div></aside></section>
-<article id="library" hidden><input type="search" id="query" placeholder="Поиск по теме, статье или номеру документа"><p id="stats" class="muted"></p><div id="list"></div></article>
+<aside><article><div class="row"><h2>Темы обращений</h2><b id="total"></b></div><input id="find" type="search" aria-label="Найти тему" placeholder="Например, счётчик"><select id="group" aria-label="Направление"></select><small>Выберите тему, чтобы вставить пример</small><div id="examples"></div></article><div class="note"><b>Перед отправкой</b><p>Сверьте факты, редакцию норм на дату события и применимость судебной практики. Ответ можно отредактировать.</p></div></aside></section>
+<article id="library" hidden><input type="search" id="query" placeholder="Поиск по теме, статье или номеру документа"><div id="filters"></div><p id="stats" class="muted"></p><div id="list"></div></article>
 <footer class="muted">ЖКХ.ПРАВО · Подбор по ключевым словам · Тексты обрабатываются в браузере</footer></main>
 <script>__JS__</script></html>

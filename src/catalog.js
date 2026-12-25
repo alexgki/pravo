@@ -15,24 +15,89 @@ function link(text, url, parent) {
 function references(i) {
   const box = $("links");
   box.replaceChildren();
-  const number = [491, 354, 290, 290][i];
+  const number = [491, 354, 290, 290][i] || data[i][4].match(/№ (\d+)/)?.[1];
+  const point = data[i][8] || [12, 22, 15, 15][i];
   for (const d of catalog) {
     if (
       d.title.startsWith("Постановление Правительства") &&
       d.title.includes(" N " + number + " ")
     )
       link("ПП РФ № " + number, d.url, box);
-    if (i === 0 && d.title.includes("27.06.2017 N 22 "))
-      link("Пленум ВС № 22", d.url, box);
-    if ((i === 0 || i === 3) && d.title.startsWith("ЖК РФ ·"))
+    if (point && d.title.includes("27.06.2017 N 22 "))
+      link("Пленум ВС № 22 · п. " + point, d.url, box);
+    if (data[i][4].includes("ЖК РФ") && d.title.startsWith("ЖК РФ ·"))
       link("ЖК РФ", d.url, box);
   }
+}
+const guidance = [
+  [36, "Что входит в общее имущество"],
+  [39, "Кто несёт расходы на содержание дома"],
+  [44, "Роль общего собрания"],
+  [153, "Обязанность вносить плату"],
+  [157, "Как рассчитывается объём услуг"],
+  [161, "Задачи управления домом"],
+  [166, "Какие работы входят в капремонт"],
+  [169, "Кто платит взносы на капремонт"],
+];
+const practice = [
+  [12, "Плата за лифт и другое общее имущество"],
+  [14, "Содержание дома"],
+  [15, "Минимальный перечень работ"],
+  [17, "Повышение платы управляющей организацией"],
+  [20, "Снижение платы за некачественные услуги"],
+  [22, "Доказательства нарушения качества услуг"],
+  [27, "Доли собственников"],
+  [32, "Реквизиты квитанции"],
+  [37, "Временное отсутствие"],
+  [38, "Пени за просрочку"],
+  [39, "Уменьшение пеней судом"],
+  [40, "Ограничение услуг за долги"],
+  [41, "Исковая давность"],
+];
+let scope = 0;
+function showGuidance(q, list) {
+  const bar = $("filters");
+  bar.replaceChildren();
+  ["Все материалы", "Нормы ЖК РФ", "Разъяснения ВС РФ"].forEach((name, i) => {
+    const button = node("button", name, bar);
+    button.setAttribute("aria-pressed", i === scope);
+    button.onclick = () => {
+      scope = i;
+      render();
+    };
+  });
+  for (const [kind, items] of [guidance, practice].entries()) {
+    if (scope && scope !== kind + 1) continue;
+    for (const [num, name] of items) {
+      const doc = catalog.find((d) =>
+        kind
+          ? d.title.includes("27.06.2017 N 22 ")
+          : d.title.startsWith("ЖК РФ Статья " + num + "."),
+      );
+      const text = doc?.rows.find((r) => r.startsWith((kind ? num : 1) + ". "));
+      const label = kind
+        ? "Пленум ВС РФ от 27.06.2017 № 22 · п. " + num
+        : "ЖК РФ · ст. " + num + " · ч. 1";
+      if (!text || !fold(name + " " + label + " " + text).includes(q)) continue;
+      const card = node("details", "", list);
+      const title = node("summary", name, card);
+      node("small", label, title);
+      node("p", text, card);
+      link("Читать документ полностью ↗", doc.url, card);
+    }
+  }
+  $("stats").textContent =
+    "Материалов — " +
+    list.childElementCount +
+    " · Приведены выдержки. Перед применением проверьте полный текст и редакцию на дату события.";
 }
 function render() {
   const list = $("list"),
     q = fold($("query").value.trim());
   list.replaceChildren();
+  $("filters").hidden = current !== 4;
   if (!current) return;
+  if (current === 4) return showGuidance(q, list);
   if (current === 3) {
     data.forEach((d, i) => {
       const text = reply(d, false);
@@ -86,12 +151,14 @@ function page(i) {
     "Правовая база",
     "Судебная практика",
     "Шаблоны ответов",
+    "Разъяснения",
   ][i];
   $("sub").textContent = [
     "Подготовьте ответ жителю с опорой на нормы ЖКХ",
     "Федеральная подборка и указатель статей ЖК РФ",
     "Выборка актов Верховного и Конституционного судов РФ",
     "Выберите тему для просмотра текста",
+    "Нормы закона и разъяснения Пленума Верховного суда РФ",
   ][i];
   $("formPage").hidden = !!i;
   $("library").hidden = !i;
@@ -107,5 +174,6 @@ $("query").oninput = () => {
   clearTimeout(timer);
   timer = setTimeout(render, 180);
 };
+filterExamples();
 page(0);
 reset();
