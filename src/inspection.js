@@ -33,6 +33,7 @@ const official = [
   "Обязанность по внесению взносов определяется с учётом даты включения дома в региональную программу, установленного срока возникновения обязанности и предусмотренных законом исключений. Право на компенсацию оценивается отдельно.",
   "Плановый период проведения работ устанавливается региональной программой капитального ремонта применительно к каждому виду работ. Ближайшие мероприятия конкретизируются краткосрочным планом реализации программы.",
 ];
+official.push(...additionalFormal);
 const extraTopics = new Set();
 let unmatched = [],
   dirty = false;
@@ -44,10 +45,21 @@ function normal(s) {
     .trim();
 }
 function parts() {
-  return $("appeal")
+  const chunks = $("appeal")
     .value.split(/[!?;\n]+|\.\s+(?=[А-ЯЁ0-9])/)
     .map((x) => x.trim())
     .filter((x) => /[а-яё]{3}/i.test(x));
+  return chunks.reduce((result, line) => {
+    const previous = result.at(-1);
+    if (
+      previous &&
+      data[1][3](normal(previous)) &&
+      /^(как получить |прошу |требую )?перерасчет( платы)?$/.test(normal(line))
+    ) {
+      result[result.length - 1] += ". " + line;
+    } else result.push(line);
+    return result;
+  }, []);
 }
 function issues() {
   const chunks = parts(),

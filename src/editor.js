@@ -34,7 +34,7 @@ function filterExamples() {
     const d = data[i];
     btn.hidden =
       !!(g && categories[i] !== g) ||
-      !fold(d[0] + " " + d[2] + " " + d[4]).includes(q);
+      !fold(d[0] + " " + d[1] + " " + d[2] + " " + d[4]).includes(q);
     if (!btn.hidden) count++;
   });
   $("total").textContent = count + " / " + data.length;

@@ -12,7 +12,7 @@ with sync_playwright() as pw:
     page.set_content(Path('index.html').read_text())
     for i in range(4):
         page.locator('.example').nth(i).click()
-        assert page.evaluate('i=>detect().length===1 && detect()[0]===data[i]',i)
+        assert page.evaluate('i=>detect().includes(data[i])',i)
         page.click('#make')
         assert page.input_value('#draft') and page.locator('#links a').count()
     page.click('nav button:nth-of-type(2)')
@@ -43,7 +43,7 @@ with sync_playwright() as pw:
       choose(i);
       const matches=detect();
       $('make').click();
-      return matches.length===1 && matches[0]===d && !$('result').hidden &&
+      return matches.includes(d) && matches.length===(i===1?2:1) && !$('result').hidden &&
       $('draft').value.includes(d[5]) && $('links').querySelector('a') ? []:[d[0]]
     })""")
     assert not failures,failures
@@ -51,3 +51,13 @@ with sync_playwright() as pw:
     assert page.is_visible('#danger')
     assert not errors,errors
     print('Topics and guidance OK')
+
+    page.fill('#appeal','В ГИС ЖХК нет квитанции. Перерасчёт платы за жилищные и коммунальные услуги. Начисление платы КР на СОИ.')
+    assert page.evaluate('detect().map(d=>categories[data.indexOf(d)])')==[7,8,8,9]
+    page.select_option('#tone',index=1)
+    page.click('#make')
+    draft=page.input_value('#draft')
+    assert all(x in draft for x in ('209-ФЗ','354','491','29(1)')) and 'undefined' not in draft
+    assert page.evaluate('official.length===data.length && data.length===46')
+    assert not errors,errors
+    print('New directions OK')

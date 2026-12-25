@@ -19,7 +19,11 @@ function references(i) {
 
   const number = [491, 354, 290, 290][i] || data[i][4].match(/№ (\d+)/)?.[1];
   const point = data[i][8] || [12, 22, 15, 15][i];
+  if (data[i][4].includes("209-ФЗ"))
+    link("ГИС ЖКХ ↗", "https://dom.gosuslugi.ru/", box);
   for (const d of catalog) {
+    if (data[i][4].includes("209-ФЗ") && d.title.includes(" N 209-ФЗ"))
+      link("Закон № 209-ФЗ", d.url, box);
     if (
       d.title.startsWith("Постановление Правительства") &&
       d.title.includes(" N " + number + " ")
