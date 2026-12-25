@@ -48,10 +48,6 @@ data.forEach((d, i) => {
     `<button class="example" onclick="choose(${i})"><span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="${d[7]}"/></svg></span><span><b>${d[0]}</b><small>${d[1]}</small></span><span class="arrow">›</span></button>`,
   );
 });
-function detect() {
-  const chunks = parts().map(normal);
-  return data.filter((d) => chunks.some((s) => d[3](s)));
-}
 function reset() {
   $("danger").hidden = !/запах.{0,10}газ|пахнет газ|утечк.{0,12}газ/i.test(
     $("appeal").value,
@@ -66,7 +62,7 @@ function reset() {
   $("hint").textContent =
     "Распознано тем — " +
     matches.length +
-    ". Отметьте нужные вопросы и внесите результаты проверки.";
+    ". Проверьте разделение на доводы и уточните темы. Снимите отметку с приветствий и служебных строк.";
   $("result").hidden = true;
   $("error").textContent = "";
   $("count").textContent = $("appeal").value.length + "/100000";
@@ -97,7 +93,10 @@ function choose(i) {
 }
 $("clearBtn").onclick = () => choose(-1);
 $("appeal").oninput = () => {
-  if (!$("appeal").value.trim()) $("topic").value = -1;
+  if (!$("appeal").value.trim()) {
+    $("topic").value = -1;
+    extraTopics.clear();
+  }
   reset();
 };
 $("copy").onclick = async () => {

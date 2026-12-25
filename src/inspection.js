@@ -35,8 +35,7 @@ const official = [
 ];
 official.push(...additionalFormal);
 const extraTopics = new Set();
-let unmatched = [],
-  dirty = false;
+let dirty = false;
 function normal(s) {
   return s
     .toLowerCase()
@@ -44,70 +43,106 @@ function normal(s) {
     .replace(/[^а-я0-9]+/g, " ")
     .trim();
 }
-function parts() {
-  const chunks = $("appeal")
-    .value.split(/[!?;\n]+|\.\s+(?=[А-ЯЁ0-9])/)
-    .map((x) => x.trim())
-    .filter((x) => /[а-яё]{3}/i.test(x));
-  return chunks.reduce((result, line) => {
-    const previous = result.at(-1);
-    if (
-      previous &&
-      data[1][3](normal(previous)) &&
-      /^(как получить |прошу |требую )?перерасчет( платы)?$/.test(normal(line))
-    ) {
-      result[result.length - 1] += ". " + line;
-    } else result.push(line);
-    return result;
-  }, []);
-}
 function issues() {
-  const chunks = parts(),
-    matched = detect();
   const box = $("issues");
-  const old = new Map(
-    [...box.querySelectorAll(".issue")].map((c) => [
-      c.dataset.id,
-      [c.querySelector("input").checked, c.querySelector("textarea").value],
-    ]),
-  );
+  const old = new Map([...box.children].map((c) => [c.dataset.key, c]));
+  const rows = analyse();
+  for (const id of extraTopics)
+    rows.push({ text: "Добавлено вручную", id, context: -1 });
+  const counts = new Map();
   box.replaceChildren();
-  unmatched = chunks.filter(
-    (x) =>
-      !data.some((d) => d[3](normal(x))) &&
-      !/^(здравствуйте|добрый день|уважаемые коллеги)[,. ]*$/i.test(x),
-  );
-  const ids = [
-    ...new Set([...matched.map((d) => data.indexOf(d)), ...extraTopics]),
-  ];
-  if (unmatched.length) ids.push(-1);
-  for (const i of ids) {
-    const d = data[i],
-      card = node("div", "", box);
+  for (const { text, id, context } of rows) {
+    const key = JSON.stringify([id, text, context]);
+    counts.set(key, (counts.get(key) || 0) + 1);
+    const k = key + counts.get(key);
+    if (old.has(k)) {
+      box.append(old.get(k));
+      continue;
+    }
+    const card = node("div", "", box);
     card.className = "issue";
-    card.dataset.id = i;
+    card.dataset.key = k;
+    card.dataset.context = context;
+    card.dataset.original = id;
     const label = node("label", "", card),
       cb = node("input", "", label);
     cb.type = "checkbox";
-    cb.checked = old.get(String(i))?.[0] ?? true;
-    label.append(" " + (d ? d[0] : "Требуется ручной разбор"));
-    node(
-      "small",
-      d
-        ? chunks.filter((x) => d[3](normal(x))).join(" · ") ||
-            "Добавлено вручную"
-        : unmatched.join(" · "),
-      card,
-    );
-    if (d) node("p", d[6], card).className = "muted";
-    const t = node("textarea", "", card);
-    t.placeholder = d
-      ? "Установленные факты и решение по вопросу"
-      : "Введите ответ по остальным доводам или снимите отметку для служебного текста";
-    t.value = old.get(String(i))?.[1] || "";
-    t.setAttribute("aria-label", label.textContent);
+    cb.checked = true;
+    label.append(" Включить в ответ");
+    node("blockquote", text, card);
+    const select = $("topic").cloneNode(true);
+    select.removeAttribute("id");
+    select.setAttribute("aria-label", "Тема довода");
+    select.options[0].textContent = "Другой вопрос · разбор инспектором";
+    select.value = id;
+    card.append(select);
+    const advice = node("p", "", card);
+    advice.className = "muted";
+    const title = node("input", "", card);
+    title.className = "caption";
+    title.setAttribute("aria-label", "Заголовок в ответе");
+    const period = periodOf(text);
+    function update() {
+      const i = +select.value,
+        d = data[i];
+      card.dataset.id = i;
+      const subject =
+        i === id && context >= 0 && context !== i && context < 37
+          ? " — " + data[context][0].toLowerCase()
+          : "";
+      title.value =
+        (d ? d[0] + subject : text.slice(0, 125)) +
+        (period && d ? " (" + period + ")" : "");
+      advice.textContent = d
+        ? d[6]
+        : "Тема не определена. Укажите ответ и правовое основание или выберите тему выше.";
+    }
+    select.onchange = update;
+    update();
+    for (const [name, placeholder] of [
+      ["decision", "Ответ по существу · что решено по этому доводу"],
+      ["reason", "Почему · установленные факты, даты и документы"],
+      ["step", "Дальнейшие действия · кто, что и в какой срок"],
+      ["law", "Дополнительное правовое основание"],
+    ]) {
+      const input = node(
+        name === "decision" || name === "reason" ? "textarea" : "input",
+        "",
+        card,
+      );
+      input.className = name;
+      input.placeholder = placeholder;
+      input.setAttribute("aria-label", placeholder);
+    }
+    cb.onchange = () => card.classList.toggle("excluded", !cb.checked);
   }
+  coverage();
 }
+function coverage() {
+  const all = [...$("issues").children];
+  const selected = all.filter((c) => c.querySelector("input").checked);
+  const pending = selected.filter(
+    (c) =>
+      !c.querySelector(".decision").value.trim() ||
+      (+c.dataset.id < 0 && !c.querySelector(".law").value.trim()),
+  );
+  $("coverage").textContent = all.length
+    ? "В ответ включено " +
+      selected.length +
+      " из " +
+      all.length +
+      " · без вывода или основания — " +
+      pending.length
+    : "";
+}
+$("formPage").addEventListener("input", (e) => {
+  if (e.target.closest("#issues,#record,#tone")) {
+    coverage();
+    if (!$("result").hidden)
+      $("basis").textContent =
+        "Карточка изменена. Сформируйте проект заново, чтобы включить изменения.";
+  }
+});
 $("topic").oninput = () => {
   if (+$("topic").value >= 0) extraTopics.add(+$("topic").value);
   else extraTopics.clear();
@@ -158,38 +193,77 @@ function generate() {
   ];
   $("links").replaceChildren();
   $("evidence").replaceChildren();
-  let gaps = false;
+  const pending = [],
+    used = new Set();
+  const lines = [];
+  const summary =
+    cards.length >= 3 &&
+    cards.every((c) => c.querySelector(".decision").value.trim());
   cards.forEach((card, j) => {
     const i = +card.dataset.id,
-      d = data[i],
-      fact = card.querySelector("textarea").value.trim();
-    const heading = j + 1 + ". " + (d ? d[0] : "Дополнительные вопросы");
-    if (!d) {
-      blocks.push(
-        heading +
-          "\n" +
-          (fact || "[Требуется ответ инспектора по нераспознанным доводам]"),
-      );
-      gaps ||= !fact;
-      return;
-    }
+      d = data[i];
+    const value = (cls) => card.querySelector("." + cls).value.trim();
+    const decision = value("decision"),
+      reason = value("reason"),
+      step = value("step"),
+      customLaw = value("law");
+    const heading =
+      j + 1 + ". " + (value("caption") || d?.[0] || "Вопрос заявителя");
     const point =
-      d[8] ||
+      d?.[8] ||
       [12, 22, 15, 15][i] ||
       ([11, 12, 13, 14, 15, 16, 18].includes(i) ? 20 : 0);
-    const ref =
-      d[4] +
-      (point
-        ? " · п. " + point + " постановления Пленума ВС РФ от 27.06.2017 № 22"
-        : "");
-    blocks.push(
-      heading +
-        "\n" +
-        (formal
-          ? "Правовое основание — " + ref + ".\n" + official[i]
-          : d[5] + "\nОснование — " + ref + ".") +
-        (fact ? "\n" + fact : ""),
-    );
+    const ref = [
+      d?.[4],
+      point
+        ? "п. " + point + " постановления Пленума ВС РФ от 27.06.2017 № 22"
+        : "",
+      customLaw,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const paragraph = [heading];
+    const specific =
+      i === +card.dataset.original
+        ? contextReason(i, +card.dataset.context)
+        : null;
+    if (decision && !summary) paragraph.push(decision);
+    if (reason)
+      paragraph.push(
+        (formal ? "Основания вывода" : "Что удалось установить") +
+          "\n" +
+          reason,
+      );
+    if (d && (!used.has(i) || !reason)) {
+      paragraph.push(
+        (decision
+          ? (formal ? "Правовое обоснование" : "Почему действует это правило") +
+            "\n"
+          : "") + (formal ? official[i] : d[5]),
+      );
+      used.add(i);
+    } else if (!decision) {
+      paragraph.push(
+        d
+          ? "[Внесите отдельный вывод по этому доводу]"
+          : "[Внесите ответ по этому доводу]",
+      );
+    }
+    if (specific) paragraph.push(specific);
+    if (!decision || !ref) pending.push(j + 1);
+    if (step)
+      paragraph.push(
+        (formal ? "Порядок дальнейших действий" : "Что дальше") + "\n" + step,
+      );
+    if (ref)
+      paragraph.push(
+        (formal ? "Правовое основание" : "На чём основан ответ") +
+          " — " +
+          ref +
+          ".",
+      );
+    lines.push(paragraph.join("\n\n"));
+    if (!d) return;
     references(i);
     const details = node("details", "", $("evidence"));
     node("summary", d[0] + " · основания и проверка", details);
@@ -208,10 +282,30 @@ function generate() {
       }
     }
   });
-  if ($("action").value.trim()) blocks.push($("action").value.trim());
-  $("basis").textContent = gaps
-    ? "Есть вопросы без ответа. Заполните их до подписания."
-    : "Проверьте выводы по каждому вопросу перед подписанием.";
+  if (summary) {
+    blocks.push(
+      "Кратко о решениях" +
+        "\n" +
+        cards
+          .map(
+            (c, i) => i + 1 + ". " + c.querySelector(".decision").value.trim(),
+          )
+          .join("\n"),
+    );
+  }
+  blocks.push(...lines);
+  if ($("action").value.trim())
+    blocks.push(
+      "Принятые меры и порядок обжалования\n" + $("action").value.trim(),
+    );
+  const excluded = $("issues").children.length - cards.length;
+  $("basis").textContent =
+    (pending.length
+      ? "Пока приведены только общие разъяснения или не хватает основания по пунктам " +
+        pending.join(", ") +
+        ". Внесите индивидуальные выводы."
+      : "По всем включённым вопросам внесены выводы и основания. Проверьте их перед подписанием.") +
+    (excluded ? " Исключено доводов — " + excluded + "." : "");
   $("draft").value = blocks.join("\n\n");
   dirty = false;
   $("error").textContent = "";

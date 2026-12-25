@@ -58,6 +58,23 @@ with sync_playwright() as pw:
     page.click('#make')
     draft=page.input_value('#draft')
     assert all(x in draft for x in ('209-ФЗ','354','491','29(1)')) and 'undefined' not in draft
-    assert page.evaluate('official.length===data.length && data.length===46')
+    assert page.evaluate('official.length===data.length && data.length===53')
     assert not errors,errors
     print('New directions OK')
+
+    page.fill('#appeal','1. В январе в квартире холодно. 2. В феврале снова холодно. Прошу сделать перерасчёт, провести проверку и выдать предписание. Как поменять адрес доставки? Где взять архив?')
+    assert page.evaluate('analyse().map(r=>r.id)')==[1,1,39,46,47,-1,-1]
+    page.locator('.decision').nth(0).fill('Решение за январь')
+    page.locator('.reason').nth(0).fill('Акт 25.01.2026')
+    page.locator('.step').nth(0).fill('Действия по январю')
+    page.click('#make')
+    draft=page.input_value('#draft')
+    assert draft.index('Решение за январь')<draft.index('Акт 25.01.2026')<draft.index('Действия по январю')<draft.index('2. Слабое отопление')
+    assert 'пункте 15 приложения' in draft and 'Где взять архив' in draft
+    assert '2, 3, 4, 5, 6, 7' in page.inner_text('#basis')
+    page.fill('#appeal','Запах газа. В ГИС ЖКХ нет квитанции.')
+    assert 'Решение за январь' not in page.locator('.decision').first.input_value()
+    assert not errors,errors
+    page.fill('#appeal','Заявка № 12. Прошу проверить начисления.')
+    assert '№ 12' in page.evaluate('parts()[0]')
+    print('Argument coverage OK')

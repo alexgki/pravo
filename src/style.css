@@ -440,3 +440,9 @@ input[type="checkbox"] {
     background: white;
   }
 }
+#coverage:not(:empty){padding:12px 0;font-weight:bold;color:#08675e}
+.issue blockquote{margin:8px 0 14px;padding:4px 12px;border-left:3px solid #65bdae;white-space:pre-wrap}
+.issue input:not([type=checkbox]){margin:4px 0}
+.issue .caption{font-weight:bold}
+.issue.excluded>:not(label):not(blockquote){display:none}
+#draft{min-height:570px}

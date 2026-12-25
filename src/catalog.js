@@ -17,6 +17,19 @@ function link(text, url, parent) {
 function references(i) {
   const box = $("links");
 
+  for (const [key, n] of [
+    ["248-ФЗ", 358750],
+    ["59-ФЗ", 59999],
+    ["КоАП РФ", 34661],
+    ["ГК РФ", 9027],
+  ]) {
+    if (data[i][4].includes(key))
+      link(
+        key,
+        "https://www.consultant.ru/document/cons_doc_LAW_" + n + "/",
+        box,
+      );
+  }
   const number = [491, 354, 290, 290][i] || data[i][4].match(/№ (\d+)/)?.[1];
   const point = data[i][8] || [12, 22, 15, 15][i];
   if (data[i][4].includes("209-ФЗ"))

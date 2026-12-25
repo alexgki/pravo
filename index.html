@@ -441,6 +441,12 @@ input[type="checkbox"] {
     background: white;
   }
 }
+#coverage:not(:empty){padding:12px 0;font-weight:bold;color:#08675e}
+.issue blockquote{margin:8px 0 14px;padding:4px 12px;border-left:3px solid #65bdae;white-space:pre-wrap}
+.issue input:not([type=checkbox]){margin:4px 0}
+.issue .caption{font-weight:bold}
+.issue.excluded>:not(label):not(blockquote){display:none}
+#draft{min-height:570px}
 </style>
 <header><nav><strong>▥ ЖКХ<span>.ПРАВО</span></strong><button class="active">Конструктор ответа</button><button>Правовая база</button><button>Практика</button><button>Шаблоны</button><button id="guide">Разъяснения законодателя и правоприменителя</button></nav></header>
 <main><div class="hero"><h1 id="heading"></h1><div class="muted" id="sub"></div>
@@ -451,7 +457,7 @@ input[type="checkbox"] {
 <div class="row"><small>Удалите ФИО, адрес и другие личные данные</small><small id="count"></small></div>
 <div id="danger" role="alert" hidden>При запахе газа немедленно выйдите из помещения. Не трогайте выключатели. Позвоните 104 или 112 из безопасного места.</div><label for="topic">Добавить тему вручную</label><select id="topic"><option value="-1">Определить автоматически</option></select>
 <div id="hint" role="status" class="muted" style="margin-top:7px"></div>
-<div id="issues"></div>
+<div id="coverage" role="status"></div><div id="issues"></div>
 <details id="record"><summary>Карточка инспектора</summary>
 <label for="reg">Входящий номер</label><input id="reg">
 <label for="dateIn">Дата регистрации</label><input type="date" id="dateIn"><p id="deadline"></p>
@@ -1015,6 +1021,256 @@ direction("Начисление платы за КР на СОИ", common, [
   ],
 ]);
 
+// Separate requests that need an independent procedural answer.
+const requests = [
+  [
+    "Проведение проверки",
+    /провести провер|проверьте|проверить|инспекционн.{0,6}визит|назначить провер/,
+    "Для решения о проверке важны сведения о конкретном нарушении, причинённом вреде или угрозе вреда. Само обращение не означает, что выездная проверка уже назначена.",
+    "Решение о контрольном мероприятии принимается уполномоченным органом после оценки достоверности сведений и наличия предусмотренных законом оснований.",
+    "Федеральный закон № 248-ФЗ, ст. 57–60",
+    "Укажите, какие сведения оценены, принятое решение и его мотивы.",
+  ],
+  [
+    "Выдача предписания",
+    /предписани|обязать (ук|управляющ|исполнител)/,
+    "В предписании указывают, какие нарушения нужно устранить и в какой срок. Чтобы его выдать, органу нужны законные основания и сведения о выявленном нарушении.",
+    "Вопрос о выдаче предписания разрешается в пределах полномочий контрольного органа с учётом выявленных нарушений и предусмотренного законом порядка.",
+    "Федеральный закон № 248-ФЗ, ст. 90, 90.1",
+    "Проверьте основания и укажите реквизиты предписания либо причины иного решения.",
+  ],
+  [
+    "Привлечение к ответственности",
+    /оштраф|наказать|привлечь.{0,45}ответственност|возбудить.{0,20}дело/,
+    "Для возбуждения административного дела нужны достаточные данные о событии правонарушения. Решение о штрафе принимают отдельно, после рассмотрения доказательств.",
+    "Просьба о привлечении к административной ответственности требует оценки поводов и достаточности данных о событии правонарушения, а также подведомственности дела.",
+    "КоАП РФ, ст. 26.1, 28.1",
+    "Укажите компетенцию и процессуальное решение. Не подменяйте его письмом.",
+  ],
+  [
+    "Возмещение ущерба",
+    /ущерб|возместить.{0,20}(вред|убыт)|компенсац.{0,15}вред/,
+    "Для возмещения ущерба важно подтвердить причину повреждения, размер убытков и связь с действиями ответственного лица. Пригодятся акт, фотографии и смета. Требование можно предъявить ответственному лицу, а при споре обратиться в суд.",
+    "Требование о возмещении имущественного вреда разрешается с учётом оснований гражданской ответственности. При наличии спора вопрос о взыскании убытков разрешается судом.",
+    "ГК РФ, ст. 15, 1064",
+    "Проверьте характер ущерба, наличие акта и компетенцию по каждому требованию.",
+  ],
+  [
+    "Получение документов",
+    /(выдать|направить|прислать|предоставить|получить|дать).{0,30}(копи|акт|документ|материал)|ознаком.{0,15}материал/,
+    "Вы можете знакомиться с материалами рассмотрения вашего обращения, если это не нарушает прав других лиц и не раскрывает охраняемую законом тайну. Порядок выдачи копии зависит от вида документа и того, у кого он хранится.",
+    "Возможность ознакомления с материалами рассмотрения обращения оценивается с учётом прав иных лиц и режима доступа. Предоставление копий иных документов требует самостоятельного правового основания.",
+    "Федеральный закон № 59-ФЗ, ст. 5, п. 2",
+    "Уточните документ, держателя, режим доступа, способ ознакомления либо основания отказа.",
+  ],
+  [
+    "Ответ на предыдущее обращение",
+    /не получил.{0,8}ответ|не ответил|не отвеча|ответ.{0,15}не (получ|поступ)|без ответа|игнорир.{0,20}(заяв|обращ)|бездейств/,
+    "Для определения срока ответа важны получатель, дата регистрации и содержание предыдущего обращения. Сроки для управляющей организации зависят от вида запроса. Для обращения в государственный орган по общему правилу действует срок 30 дней со дня регистрации.",
+    "Проверка соблюдения срока ответа требует установления адресата, даты регистрации, вида запроса и применимого порядка. Срок рассмотрения обращения государственным органом нельзя автоматически применять к управляющей организации.",
+    "Федеральный закон № 59-ФЗ, ст. 12, Правила по ПП РФ № 416, раздел VIII",
+    "Сопоставьте адресата, подтверждение получения и отправки, специальный срок и наличие продления.",
+  ],
+  [
+    "Предоставление расчёта",
+    /(предостав|пришл|направ|выда|покаж|дайте|прошу|объясн).{0,24}(расшифров|детализац|подробн.{0,4}расчет|(?<!пере)расчет платы|формул)/,
+    "Чтобы проверить итоговую сумму за коммунальную услугу, запросите у исполнителя расчёт за конкретный месяц. В нём важно сопоставить объём, тариф, основание применения норматива и ранее учтённые корректировки.",
+    "Исполнитель коммунальной услуги обязан по обращению потребителя проверить правильность исчисления платы. Состав расчёта зависит от вида услуги и применимого способа учёта.",
+    "Правила по ПП РФ № 354, п. 31, подп. «д»",
+    "Проверьте вид платежа. Для содержания жилья или СОИ замените основание на применимое.",
+  ],
+];
+const requestStart = data.length;
+const requestGroup = groups.push("Требования заявителя") - 1;
+const requestExamples = [
+  "Прошу провести проверку.",
+  "Прошу выдать предписание.",
+  "Прошу привлечь к ответственности.",
+  "Как возместить ущерб?",
+  "Прошу направить копию акта.",
+  "Не получил ответ на обращение, УК не отвечает.",
+  "Предоставить подробный расчёт платы.",
+];
+
+for (const [title, match, plain, formal, ref, check] of requests) {
+  categories.push(requestGroup);
+  data.push([
+    title,
+    "Требования",
+    requestExamples[data.length - requestStart],
+    (s) => match.test(s),
+    ref,
+    plain,
+    check,
+    data[1][7],
+  ]);
+  additionalFormal.push(formal);
+}
+function parts() {
+  const raw = $("appeal").value.replace(
+    /(?:^|(?<=[.!?:;])\s+|\n\s*)\d{1,2}[.)](?=\s+\p{L})/gmu,
+    "\n",
+  );
+  return raw
+    .split(
+      /[!?;\n•]+|(?<![ .]г)(?<![ .]ул)(?<![ .]ст)(?<![ .]д)(?<![ .]кв)(?<![ .]руб)\.\s+(?=[А-ЯЁа-яё])|(?:,\s*|\s+(?:и|а также|также|но|а)\s+)(?=(?:прошу|требую|устранить|обязать|провести|предоставить|возместить|проверить|выдать|пересчитать|привлечь|оштрафовать|сообщить|почему|когда|направить|объяснить|вернуть|рассмотреть|разъяснить|взыскать|компенсировать|[вс] (?:январ|феврал|март|апрел|ма[ейя]|июн|июл|август|сентябр|октябр|ноябр|декабр)))/iu,
+    )
+    .map((x) =>
+      x
+        .trim()
+        .replace(/^[—–-]\s*/, "")
+        .replace(/[.,]+$/, ""),
+    )
+    .filter(
+      (x) =>
+        /[\p{L}\d]/u.test(x) &&
+        !/^(здравствуйте|добрый день|добрый вечер|прошу|жалоба|заявление|благодарю|с уважением)[: ,]*$/i.test(
+          x,
+        ),
+    );
+}
+function periodOf(text) {
+  return [
+    ...text.matchAll(
+      /(?:\d{1,2}[./-]){2}\d{2,4}|(?:\d{1,2}\s+)?(?:январ|феврал|март|апрел|ма[йея](?![а-яё])|июн|июл|август|сентябр|октябр|ноябр|декабр)[а-яё]*(?:\s+20\d\d)?|\d+(?:[ ,.]\d+)*\s*(?:₽|руб[а-я]*|°[сc]?|квт[⋅·ч]*|м³)/gi,
+    ),
+  ]
+    .map((m) => m[0])
+    .join(", ");
+}
+function analyse() {
+  const rows = [];
+  let last = -1;
+  for (const text of parts()) {
+    const s = normal(text);
+    let ids = data.flatMap((d, i) => (d[3](s) ? [i] : []));
+    if (
+      /не (моют|убирают|убирали|мыли)|гряз/.test(s) &&
+      /подъезд|лестниц/.test(s) &&
+      !ids.includes(3)
+    )
+      ids.push(3);
+    if (
+      /не греют батареи|холодные батареи|нет тепла|нет отопления/.test(s) &&
+      !ids.includes(1)
+    )
+      ids.push(1);
+    if (
+      /(горяч.{1,6}вод|гвс).{0,24}(отсутств|не было)|не было горяч/.test(s) &&
+      !ids.includes(12)
+    )
+      ids.push(12);
+    if (/перерасч|пересчит/.test(s) && !common(s)) {
+      const current = ids.find((i) => i < 19);
+      const context = current ?? last;
+      if (
+        ids.includes(37) &&
+        context >= 0 &&
+        context < 19 &&
+        !/за (жку|услуги жкх)/.test(s)
+      ) {
+        ids = ids.map((i) =>
+          i === 37
+            ? [1, 11, 12, 13, 14, 15, 16, 18].includes(context)
+              ? 39
+              : 38
+            : i,
+        );
+      }
+    }
+    if (
+      !ids.length &&
+      rows.length &&
+      ((last === 2 && /кто должен устранить протечку/.test(s)) ||
+        (last === 3 && /кто отвечает за уборку/.test(s)) ||
+        (last === 4 && /когда его починят/.test(s)))
+    ) {
+      rows.at(-1).text += ". " + text;
+      continue;
+    }
+    if (
+      !ids.length &&
+      last >= 0 &&
+      /^(в |за |с |и в ).*(снова|опять|так же|то же|повтор)|^снова то же/.test(
+        s,
+      )
+    )
+      ids = [last];
+    const subject = ids.find((i) => i < requestStart);
+    const prior = last;
+    if (subject !== undefined && !(subject >= 37 && subject <= 39 && last >= 0))
+      last = subject;
+    if (!ids.length) ids = [-1];
+    for (const id of ids)
+      rows.push({
+        text,
+        id,
+        context:
+          id >= requestStart && id <= requestStart + 2
+            ? last
+            : id === 38 || id === 39
+              ? (ids.find((i) => i < 19) ?? prior)
+              : -1,
+      });
+  }
+  return rows;
+}
+function detect() {
+  const ids = new Set(analyse().map((r) => r.id));
+  return data.filter((d, i) => ids.has(i));
+}
+
+// These are criteria, not findings about the applicant's case.
+const criteria = new Map([
+  [
+    1,
+    "При оценке отопления сопоставляют температуру воздуха в комнате с допустимой для неё температурой и определяют, сколько часов длилось отклонение. Одной температуры батареи для расчёта недостаточно.",
+  ],
+  [
+    2,
+    "Для оценки реакции на протечку важны время сообщения, результат осмотра кровли и дата фактического устранения течи. Ремонт крыши и возмещение ущерба квартире рассматриваются отдельно.",
+  ],
+  [
+    3,
+    "По уборке сравнивают предусмотренную графиком периодичность с фактически выполненными работами. Для уменьшения платы выделяют стоимость уборки за период нарушения.",
+  ],
+  [
+    4,
+    "При оценке простоя лифта важны время остановки, регистрация заявки и дата восстановления работы. Плата за содержание лифта и вопрос о снижении платы за простой проверяются отдельно.",
+  ],
+  [
+    11,
+    "Учитываются время прекращения и восстановления холодного водоснабжения, причина отключения и общая продолжительность перерывов за месяц.",
+  ],
+  [
+    12,
+    "Для горячей воды отдельно проверяют, было ли отключение плановым, и сопоставляют фактический перерыв с допустимым для этого вида работ.",
+  ],
+  [
+    13,
+    "Для расчёта важны температура горячей воды в точке разбора, время суток и продолжительность отклонения.",
+  ],
+  [
+    18,
+    "По вывозу отходов сопоставляют фактические даты вывоза с допустимой периодичностью с учётом температуры воздуха.",
+  ],
+  [
+    33,
+    "Для проверки публикации в ГИС ЖКХ важно установить, кто должен разместить конкретные сведения и когда истёк срок их размещения.",
+  ],
+  [
+    41,
+    "Для проверки годовой корректировки сравнивают начисления за каждый месяц с итоговым расчётом за тот же период по общедомовому прибору учёта.",
+  ],
+]);
+function contextReason(i, context) {
+  if (i === 39 && context === 1)
+    return "Снижение платы за отопление зависит от того, на сколько градусов и на какое время температура воздуха отклонилась от допустимой. Правила расчёта приведены в пункте 15 приложения № 1 к Правилам № 354.";
+  if (i === 38 && context === 3)
+    return "При подтверждении нарушения учитывают стоимость уборки за дни, когда предусмотренные работы не выполнялись или были выполнены некачественно. Уменьшение касается стоимости этой работы.";
+  if (i >= requestStart && i <= requestStart + 2) return criteria.get(context);
+}
+
 const $ = (id) => document.getElementById(id);
 $("houses").innerHTML = [
   [34, 82, 50],
@@ -1065,10 +1321,6 @@ data.forEach((d, i) => {
     `<button class="example" onclick="choose(${i})"><span class="icon"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="${d[7]}"/></svg></span><span><b>${d[0]}</b><small>${d[1]}</small></span><span class="arrow">›</span></button>`,
   );
 });
-function detect() {
-  const chunks = parts().map(normal);
-  return data.filter((d) => chunks.some((s) => d[3](s)));
-}
 function reset() {
   $("danger").hidden = !/запах.{0,10}газ|пахнет газ|утечк.{0,12}газ/i.test(
     $("appeal").value,
@@ -1083,7 +1335,7 @@ function reset() {
   $("hint").textContent =
     "Распознано тем — " +
     matches.length +
-    ". Отметьте нужные вопросы и внесите результаты проверки.";
+    ". Проверьте разделение на доводы и уточните темы. Снимите отметку с приветствий и служебных строк.";
   $("result").hidden = true;
   $("error").textContent = "";
   $("count").textContent = $("appeal").value.length + "/100000";
@@ -1114,7 +1366,10 @@ function choose(i) {
 }
 $("clearBtn").onclick = () => choose(-1);
 $("appeal").oninput = () => {
-  if (!$("appeal").value.trim()) $("topic").value = -1;
+  if (!$("appeal").value.trim()) {
+    $("topic").value = -1;
+    extraTopics.clear();
+  }
   reset();
 };
 $("copy").onclick = async () => {
@@ -1174,8 +1429,7 @@ const official = [
 ];
 official.push(...additionalFormal);
 const extraTopics = new Set();
-let unmatched = [],
-  dirty = false;
+let dirty = false;
 function normal(s) {
   return s
     .toLowerCase()
@@ -1183,70 +1437,106 @@ function normal(s) {
     .replace(/[^а-я0-9]+/g, " ")
     .trim();
 }
-function parts() {
-  const chunks = $("appeal")
-    .value.split(/[!?;\n]+|\.\s+(?=[А-ЯЁ0-9])/)
-    .map((x) => x.trim())
-    .filter((x) => /[а-яё]{3}/i.test(x));
-  return chunks.reduce((result, line) => {
-    const previous = result.at(-1);
-    if (
-      previous &&
-      data[1][3](normal(previous)) &&
-      /^(как получить |прошу |требую )?перерасчет( платы)?$/.test(normal(line))
-    ) {
-      result[result.length - 1] += ". " + line;
-    } else result.push(line);
-    return result;
-  }, []);
-}
 function issues() {
-  const chunks = parts(),
-    matched = detect();
   const box = $("issues");
-  const old = new Map(
-    [...box.querySelectorAll(".issue")].map((c) => [
-      c.dataset.id,
-      [c.querySelector("input").checked, c.querySelector("textarea").value],
-    ]),
-  );
+  const old = new Map([...box.children].map((c) => [c.dataset.key, c]));
+  const rows = analyse();
+  for (const id of extraTopics)
+    rows.push({ text: "Добавлено вручную", id, context: -1 });
+  const counts = new Map();
   box.replaceChildren();
-  unmatched = chunks.filter(
-    (x) =>
-      !data.some((d) => d[3](normal(x))) &&
-      !/^(здравствуйте|добрый день|уважаемые коллеги)[,. ]*$/i.test(x),
-  );
-  const ids = [
-    ...new Set([...matched.map((d) => data.indexOf(d)), ...extraTopics]),
-  ];
-  if (unmatched.length) ids.push(-1);
-  for (const i of ids) {
-    const d = data[i],
-      card = node("div", "", box);
+  for (const { text, id, context } of rows) {
+    const key = JSON.stringify([id, text, context]);
+    counts.set(key, (counts.get(key) || 0) + 1);
+    const k = key + counts.get(key);
+    if (old.has(k)) {
+      box.append(old.get(k));
+      continue;
+    }
+    const card = node("div", "", box);
     card.className = "issue";
-    card.dataset.id = i;
+    card.dataset.key = k;
+    card.dataset.context = context;
+    card.dataset.original = id;
     const label = node("label", "", card),
       cb = node("input", "", label);
     cb.type = "checkbox";
-    cb.checked = old.get(String(i))?.[0] ?? true;
-    label.append(" " + (d ? d[0] : "Требуется ручной разбор"));
-    node(
-      "small",
-      d
-        ? chunks.filter((x) => d[3](normal(x))).join(" · ") ||
-            "Добавлено вручную"
-        : unmatched.join(" · "),
-      card,
-    );
-    if (d) node("p", d[6], card).className = "muted";
-    const t = node("textarea", "", card);
-    t.placeholder = d
-      ? "Установленные факты и решение по вопросу"
-      : "Введите ответ по остальным доводам или снимите отметку для служебного текста";
-    t.value = old.get(String(i))?.[1] || "";
-    t.setAttribute("aria-label", label.textContent);
+    cb.checked = true;
+    label.append(" Включить в ответ");
+    node("blockquote", text, card);
+    const select = $("topic").cloneNode(true);
+    select.removeAttribute("id");
+    select.setAttribute("aria-label", "Тема довода");
+    select.options[0].textContent = "Другой вопрос · разбор инспектором";
+    select.value = id;
+    card.append(select);
+    const advice = node("p", "", card);
+    advice.className = "muted";
+    const title = node("input", "", card);
+    title.className = "caption";
+    title.setAttribute("aria-label", "Заголовок в ответе");
+    const period = periodOf(text);
+    function update() {
+      const i = +select.value,
+        d = data[i];
+      card.dataset.id = i;
+      const subject =
+        i === id && context >= 0 && context !== i && context < 37
+          ? " — " + data[context][0].toLowerCase()
+          : "";
+      title.value =
+        (d ? d[0] + subject : text.slice(0, 125)) +
+        (period && d ? " (" + period + ")" : "");
+      advice.textContent = d
+        ? d[6]
+        : "Тема не определена. Укажите ответ и правовое основание или выберите тему выше.";
+    }
+    select.onchange = update;
+    update();
+    for (const [name, placeholder] of [
+      ["decision", "Ответ по существу · что решено по этому доводу"],
+      ["reason", "Почему · установленные факты, даты и документы"],
+      ["step", "Дальнейшие действия · кто, что и в какой срок"],
+      ["law", "Дополнительное правовое основание"],
+    ]) {
+      const input = node(
+        name === "decision" || name === "reason" ? "textarea" : "input",
+        "",
+        card,
+      );
+      input.className = name;
+      input.placeholder = placeholder;
+      input.setAttribute("aria-label", placeholder);
+    }
+    cb.onchange = () => card.classList.toggle("excluded", !cb.checked);
   }
+  coverage();
 }
+function coverage() {
+  const all = [...$("issues").children];
+  const selected = all.filter((c) => c.querySelector("input").checked);
+  const pending = selected.filter(
+    (c) =>
+      !c.querySelector(".decision").value.trim() ||
+      (+c.dataset.id < 0 && !c.querySelector(".law").value.trim()),
+  );
+  $("coverage").textContent = all.length
+    ? "В ответ включено " +
+      selected.length +
+      " из " +
+      all.length +
+      " · без вывода или основания — " +
+      pending.length
+    : "";
+}
+$("formPage").addEventListener("input", (e) => {
+  if (e.target.closest("#issues,#record,#tone")) {
+    coverage();
+    if (!$("result").hidden)
+      $("basis").textContent =
+        "Карточка изменена. Сформируйте проект заново, чтобы включить изменения.";
+  }
+});
 $("topic").oninput = () => {
   if (+$("topic").value >= 0) extraTopics.add(+$("topic").value);
   else extraTopics.clear();
@@ -1297,38 +1587,77 @@ function generate() {
   ];
   $("links").replaceChildren();
   $("evidence").replaceChildren();
-  let gaps = false;
+  const pending = [],
+    used = new Set();
+  const lines = [];
+  const summary =
+    cards.length >= 3 &&
+    cards.every((c) => c.querySelector(".decision").value.trim());
   cards.forEach((card, j) => {
     const i = +card.dataset.id,
-      d = data[i],
-      fact = card.querySelector("textarea").value.trim();
-    const heading = j + 1 + ". " + (d ? d[0] : "Дополнительные вопросы");
-    if (!d) {
-      blocks.push(
-        heading +
-          "\n" +
-          (fact || "[Требуется ответ инспектора по нераспознанным доводам]"),
-      );
-      gaps ||= !fact;
-      return;
-    }
+      d = data[i];
+    const value = (cls) => card.querySelector("." + cls).value.trim();
+    const decision = value("decision"),
+      reason = value("reason"),
+      step = value("step"),
+      customLaw = value("law");
+    const heading =
+      j + 1 + ". " + (value("caption") || d?.[0] || "Вопрос заявителя");
     const point =
-      d[8] ||
+      d?.[8] ||
       [12, 22, 15, 15][i] ||
       ([11, 12, 13, 14, 15, 16, 18].includes(i) ? 20 : 0);
-    const ref =
-      d[4] +
-      (point
-        ? " · п. " + point + " постановления Пленума ВС РФ от 27.06.2017 № 22"
-        : "");
-    blocks.push(
-      heading +
-        "\n" +
-        (formal
-          ? "Правовое основание — " + ref + ".\n" + official[i]
-          : d[5] + "\nОснование — " + ref + ".") +
-        (fact ? "\n" + fact : ""),
-    );
+    const ref = [
+      d?.[4],
+      point
+        ? "п. " + point + " постановления Пленума ВС РФ от 27.06.2017 № 22"
+        : "",
+      customLaw,
+    ]
+      .filter(Boolean)
+      .join(" · ");
+    const paragraph = [heading];
+    const specific =
+      i === +card.dataset.original
+        ? contextReason(i, +card.dataset.context)
+        : null;
+    if (decision && !summary) paragraph.push(decision);
+    if (reason)
+      paragraph.push(
+        (formal ? "Основания вывода" : "Что удалось установить") +
+          "\n" +
+          reason,
+      );
+    if (d && (!used.has(i) || !reason)) {
+      paragraph.push(
+        (decision
+          ? (formal ? "Правовое обоснование" : "Почему действует это правило") +
+            "\n"
+          : "") + (formal ? official[i] : d[5]),
+      );
+      used.add(i);
+    } else if (!decision) {
+      paragraph.push(
+        d
+          ? "[Внесите отдельный вывод по этому доводу]"
+          : "[Внесите ответ по этому доводу]",
+      );
+    }
+    if (specific) paragraph.push(specific);
+    if (!decision || !ref) pending.push(j + 1);
+    if (step)
+      paragraph.push(
+        (formal ? "Порядок дальнейших действий" : "Что дальше") + "\n" + step,
+      );
+    if (ref)
+      paragraph.push(
+        (formal ? "Правовое основание" : "На чём основан ответ") +
+          " — " +
+          ref +
+          ".",
+      );
+    lines.push(paragraph.join("\n\n"));
+    if (!d) return;
     references(i);
     const details = node("details", "", $("evidence"));
     node("summary", d[0] + " · основания и проверка", details);
@@ -1347,10 +1676,30 @@ function generate() {
       }
     }
   });
-  if ($("action").value.trim()) blocks.push($("action").value.trim());
-  $("basis").textContent = gaps
-    ? "Есть вопросы без ответа. Заполните их до подписания."
-    : "Проверьте выводы по каждому вопросу перед подписанием.";
+  if (summary) {
+    blocks.push(
+      "Кратко о решениях" +
+        "\n" +
+        cards
+          .map(
+            (c, i) => i + 1 + ". " + c.querySelector(".decision").value.trim(),
+          )
+          .join("\n"),
+    );
+  }
+  blocks.push(...lines);
+  if ($("action").value.trim())
+    blocks.push(
+      "Принятые меры и порядок обжалования\n" + $("action").value.trim(),
+    );
+  const excluded = $("issues").children.length - cards.length;
+  $("basis").textContent =
+    (pending.length
+      ? "Пока приведены только общие разъяснения или не хватает основания по пунктам " +
+        pending.join(", ") +
+        ". Внесите индивидуальные выводы."
+      : "По всем включённым вопросам внесены выводы и основания. Проверьте их перед подписанием.") +
+    (excluded ? " Исключено доводов — " + excluded + "." : "");
   $("draft").value = blocks.join("\n\n");
   dirty = false;
   $("error").textContent = "";
@@ -1378,6 +1727,19 @@ function link(text, url, parent) {
 function references(i) {
   const box = $("links");
 
+  for (const [key, n] of [
+    ["248-ФЗ", 358750],
+    ["59-ФЗ", 59999],
+    ["КоАП РФ", 34661],
+    ["ГК РФ", 9027],
+  ]) {
+    if (data[i][4].includes(key))
+      link(
+        key,
+        "https://www.consultant.ru/document/cons_doc_LAW_" + n + "/",
+        box,
+      );
+  }
   const number = [491, 354, 290, 290][i] || data[i][4].match(/№ (\d+)/)?.[1];
   const point = data[i][8] || [12, 22, 15, 15][i];
   if (data[i][4].includes("209-ФЗ"))
