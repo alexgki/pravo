@@ -10,6 +10,25 @@ with sync_playwright() as pw:
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.set_default_timeout(5000)
     page.set_content(Path('index.html').read_text())
+    assert page.eval_on_selector('#tone','e=>e.selectedIndex')==1
+    page.fill('#appeal','Почему я должен платить за лифт?')
+    page.click('[data-open="record"]')
+    values={'agency':'Жилищная инспекция','subject':'О плате за содержание лифта','greeting':'Уважаемый Иван Иванович','reg':'№ 101','dateIn':'2026-03-03','decision':'Оснований для исключения платы не установлено.','facts':'Изучен договор управления.','action':'Направлено уведомление.','appealOrder':'Пример порядка обжалования','signer':'Начальник отдела'}
+    page.click("#record summary")
+    for key,value in values.items(): page.fill('#'+key,value)
+    page.click('#record .primary')
+    page.click('#make')
+    text=page.input_value('#draft')
+    positions=[text.index(x) for x in ['Жилищная инспекция','О плате','Уважаемый Иван Иванович!','03.03.2026 за № 101','Оснований','Изучен договор','Правовые основания','Направлено уведомление','Порядок обжалования','Начальник отдела']]
+    assert positions==sorted(positions)
+    page.click('#clearBtn')
+    page.click('nav button:nth-of-type(4)')
+    page.locator('#list summary').first.click()
+    assert 'Правовые основания' in page.inner_text('#list details:first-child')
+    page.select_option('#sampleTone',index=1)
+    assert 'Здравствуйте!' in page.locator('#list details p').first.text_content()
+    page.click('nav button:first-of-type')
+    page.select_option('#tone',index=0)
     for i in range(4):
         page.click('[data-open="samples"]')
         page.locator('.example').nth(i).click()

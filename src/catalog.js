@@ -152,18 +152,22 @@ function render() {
     q = fold($("query").value.trim());
   list.replaceChildren();
   $("filters").hidden = current !== 4;
+  $("sampleStyle").hidden = current !== 3;
   if (!current) return;
   if (current === 4) return showGuidance(q, list);
   if (current === 3) {
     data.forEach((d, i) => {
-      const text = reply(d, false);
+      const text = reply(d, $("sampleTone").selectedIndex === 0);
       if (!fold(d[0] + text).includes(q)) return;
       const card = node("details", "", list);
       node("summary", d[0], card);
       node("p", text, card).style.whiteSpace = "pre-line";
       const btn = node("button", "Открыть пример →", card);
       btn.className = "link";
-      btn.onclick = () => choose(i);
+      btn.onclick = () => {
+        choose(i);
+        $("tone").selectedIndex = 1 - $("sampleTone").selectedIndex;
+      };
     });
   } else
     for (const d of catalog) {
@@ -231,5 +235,6 @@ $("query").oninput = () => {
   timer = setTimeout(render, 180);
 };
 filterExamples();
+$("sampleTone").onchange = render;
 page(0);
 reset();

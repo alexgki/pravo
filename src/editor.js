@@ -13,6 +13,7 @@ $("houses").innerHTML = [
   )
   .join("");
 function reply(d, formal) {
+  if (formal) return officialLetter([data.indexOf(d)]);
   return (
     (formal
       ? "По существу Вашего обращения сообщаем следующее."
@@ -66,7 +67,19 @@ function choose(i) {
   view(false);
   $("facts").value = "";
   $("topic").value = -1;
-  for (const id of ["reg", "dateIn", "action", "draft"]) $(id).value = "";
+  for (const id of [
+    "reg",
+    "dateIn",
+    "action",
+    "draft",
+    "decision",
+    "appealOrder",
+    "greeting",
+    "subject",
+    "agency",
+    "signer",
+  ])
+    $(id).value = "";
   for (const id of ["deadline", "progress", "basis", "links", "evidence"])
     $(id).replaceChildren();
   $("samples").close();

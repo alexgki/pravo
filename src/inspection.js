@@ -100,6 +100,21 @@ function generate() {
   const facts = $("facts").value.trim(),
     action = $("action").value.trim();
   if (facts) blocks.push(facts);
+  const fields = Object.fromEntries(
+    [
+      "agency",
+      "subject",
+      "signer",
+      "decision",
+      "greeting",
+      "appealOrder",
+      "action",
+      "facts",
+      "reg",
+    ].map((id) => [id, $(id).value.trim()]),
+  );
+  fields.date = date?.toLocaleDateString("ru-RU", { timeZone: "UTC" });
+  if (fields.decision) blocks.splice(1, 0, fields.decision);
   const selected = +$("topic").value;
   const rows = analyse();
   const missing = new Set(rows.filter((r) => r.id < 0).map((r) => r.text));
@@ -115,10 +130,7 @@ function generate() {
     const detail = contextReason(id, context);
     if (!used.has(id)) {
       used.add(id);
-      const point =
-        d[8] ||
-        [12, 22, 15, 15][id] ||
-        ([11, 12, 13, 14, 15, 16, 18].includes(id) ? 20 : 0);
+      const point = courtPoint(id);
       refs.add(d[4]);
       if (point)
         refs.add(
@@ -160,13 +172,21 @@ function generate() {
     node("summary", "Сверьте с оригиналом", review);
     node("p", [...missing].join("\n\n"), review).style.whiteSpace = "pre-wrap";
   }
-  const ready = used.size || facts || action;
+  if (fields.appealOrder) blocks.push(fields.appealOrder);
+  const ready = used.size || facts || action || fields.decision;
   $("basis").textContent = !ready
     ? "Тема не определена. Добавьте её в данных проверки или напишите ответ вручную."
     : missing.size
       ? "Часть текста не распознана. Сверьте проект с обращением в разделе «Основания и проверка»."
       : "Сверьте выводы и факты перед отправкой.";
-  $("draft").value = ready ? blocks.join("\n\n") : "";
+  if (formal && ready && !fields.decision)
+    $("basis").textContent +=
+      " Введите вывод по делу в разделе «Данные проверки».";
+  $("draft").value = ready
+    ? formal
+      ? officialLetter([...used], fields, [...explanations])
+      : blocks.join("\n\n")
+    : "";
   $("draft").scrollTop = 0;
   dirty = false;
   $("error").textContent = "";
