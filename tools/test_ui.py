@@ -19,12 +19,14 @@ with sync_playwright() as pw:
     page.click('#record .primary')
     page.click('#make')
     text=page.input_value('#draft')
-    positions=[text.index(x) for x in ['Жилищная инспекция','О плате','Уважаемый Иван Иванович!','03.03.2026 за № 101','Оснований','Изучен договор','Правовые основания','Направлено уведомление','Порядок обжалования','Начальник отдела']]
+    positions=[text.index(x) for x in ['Жилищная инспекция','О плате','Уважаемый Иван Иванович!','03.03.2026 за № 101','Изучен договор','В пункте 12','«Наниматели','Применительно к поставленному вопросу','Правовые основания','Направлено уведомление','Порядок обжалования','Итог по обращению','Оснований','Начальник отдела']]
     assert positions==sorted(positions)
     assert 'В силу закона' in text and 'текущий ремонт' in text and 'первом этаже' in text
     assert page.evaluate("""()=>data.every((d,i)=>[false,true].every(style=>{
         const text=reply(d,style);
-        return explanationsByTopic[d[0]] && text.includes(explanationsByTopic[d[0]]) && !text.toLowerCase().includes("само по себе")
+        const point=courtPoint(i);
+        if(point && (!courtExcerpt(point)||!text.includes('«'+courtExcerpt(point).slice(0,-1)+'».')||!text.includes(courtMeaning[point])))return false;
+        return !!conclusions[d[0]] && text.endsWith(conclusions[d[0]]) && explanationsByTopic[d[0]] && text.includes(explanationsByTopic[d[0]]) && !text.toLowerCase().includes("само по себе")
     }))""")
     page.click('#clearBtn')
     page.click('nav button:nth-of-type(4)')

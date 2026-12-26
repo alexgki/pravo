@@ -85,21 +85,7 @@ function generate() {
     return ($("error").textContent = "Введите текст обращения.");
   if (dirty && !confirm("Заменить отредактированный проект новым?")) return;
   const formal = $("tone").selectedIndex === 1;
-  const reg = $("reg").value.trim(),
-    date = $("dateIn").valueAsDate;
-  const blocks = [
-    (formal
-      ? "По результатам рассмотрения Вашего обращения"
-      : "Здравствуйте!\n\nОтвечаем на ваше обращение") +
-      (reg ? " № " + reg : "") +
-      (date
-        ? " от " + date.toLocaleDateString("ru-RU", { timeZone: "UTC" })
-        : "") +
-      (formal ? " сообщаем следующее." : "."),
-  ];
-  const facts = $("facts").value.trim(),
-    action = $("action").value.trim();
-  if (facts) blocks.push(facts);
+  const date = $("dateIn").valueAsDate;
   const fields = Object.fromEntries(
     [
       "agency",
@@ -114,13 +100,12 @@ function generate() {
     ].map((id) => [id, $(id).value.trim()]),
   );
   fields.date = date?.toLocaleDateString("ru-RU", { timeZone: "UTC" });
-  if (fields.decision) blocks.splice(1, 0, fields.decision);
+
   const selected = +$("topic").value;
   const rows = analyse();
   const missing = new Set(rows.filter((r) => r.id < 0).map((r) => r.text));
   if (selected >= 0) rows.push({ text: "", id: selected, context: -1 });
   const used = new Set(),
-    refs = new Set(),
     explanations = new Set();
   $("links").replaceChildren();
   $("evidence").replaceChildren();
@@ -131,12 +116,6 @@ function generate() {
     if (!used.has(id)) {
       used.add(id);
       const point = courtPoint(id);
-      refs.add(d[4]);
-      if (point)
-        refs.add(
-          "п. " + point + " постановления Пленума ВС РФ от 27.06.2017 № 22",
-        );
-      blocks.push(formal ? official[id] : d[5]);
       references(id);
       const item = node("details", "", $("evidence"));
       node("summary", d[0], item);
@@ -155,25 +134,16 @@ function generate() {
       }
     }
     if (detail && !explanations.has(detail)) {
-      blocks.push(detail);
       explanations.add(detail);
     }
   }
-  if (action) blocks.push(action);
-  if (refs.size)
-    blocks.push(
-      (formal ? "Правовые основания" : "На чём основан ответ") +
-        "\n" +
-        [...refs].join(" · ") +
-        ".",
-    );
   if (missing.size) {
     const review = node("details", "", $("evidence"));
     node("summary", "Сверьте с оригиналом", review);
     node("p", [...missing].join("\n\n"), review).style.whiteSpace = "pre-wrap";
   }
-  if (fields.appealOrder) blocks.push(fields.appealOrder);
-  const ready = used.size || facts || action || fields.decision;
+
+  const ready = used.size || fields.facts || fields.action || fields.decision;
   $("basis").textContent = !ready
     ? "Тема не определена. Добавьте её в данных проверки или напишите ответ вручную."
     : missing.size
@@ -182,10 +152,11 @@ function generate() {
   if (formal && ready && !fields.decision)
     $("basis").textContent +=
       " Введите вывод по делу в разделе «Данные проверки».";
+  if ([...used].some((id) => courtPoint(id) && !courtExcerpt(courtPoint(id))))
+    $("basis").textContent +=
+      " Текст судебного разъяснения недоступен. Ссылка не включена.";
   $("draft").value = ready
-    ? formal
-      ? officialLetter([...used], fields, [...explanations])
-      : blocks.join("\n\n")
+    ? composeLetter([...used], formal, fields, [...explanations])
     : "";
   $("draft").scrollTop = 0;
   dirty = false;

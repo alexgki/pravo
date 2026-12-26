@@ -26,7 +26,33 @@ function legalText(id) {
     );
   return ref;
 }
-function officialLetter(ids, fields = {}, details = []) {
+const courtMeaning = {
+  12: "Плата за содержание лифта покрывает расходы на его обслуживание и поддержание в исправном состоянии. Количество поездок при расчёте этой платы не учитывается.",
+  15: "Обязательный минимум работ определяет Правительство РФ. При рассмотрении обращения следует проверить, выполнены ли работы, предусмотренные для данного дома.",
+  17: "При проверке повышения платы важно сопоставить сумму в квитанции с порядком расчёта, согласованным в договоре управления.",
+  20: "Если качество услуги или продолжительность перерыва нарушают установленные требования, плата может быть снижена. Размер снижения рассчитывается по правилам для конкретной услуги.",
+  22: "Отсутствие акта исполнителя не исключает возможности доказать нарушение в суде. Суд оценивает представленные доказательства в совокупности.",
+  27: "Доля в праве собственности определяет участие каждого сособственника в расходах. Например, на владельца половины квартиры по общему правилу приходится половина расходов на её содержание.",
+  32: "Для сверки платежа следует сопоставить получателя, расчётный месяц и вид услуги в квитанции с данными документа об оплате.",
+  37: "За время отъезда обязанность оплачивать содержание дома сохраняется. Для других услуг необходимо проверить условия перерасчёта за период отсутствия.",
+  38: "Управляющая организация не вправе по своему усмотрению повысить установленный законом размер пеней.",
+};
+function courtExcerpt(point) {
+  const doc = catalog.find((d) => d.title.includes("27.06.2017 N 22 "));
+  const prefix = point + ". ";
+  const i = doc?.rows.findIndex((x) => x.startsWith(prefix));
+  if (!(i >= 0) || !courtMeaning[point]) return "";
+  let quote = doc.rows[i].slice(prefix.length);
+  if (point === 12) {
+    const end = quote.indexOf(". Отсутствие письменного");
+    if (end < 0) return "";
+    quote = quote.slice(0, end + 1);
+  }
+  if (point === 37 && doc.rows[i + 1]?.startsWith("При временном отсутствии"))
+    quote += " " + doc.rows[i + 1];
+  return quote.endsWith(".") ? quote : "";
+}
+function composeLetter(ids, formal, fields = {}, details = []) {
   const {
     agency,
     subject,
@@ -40,49 +66,73 @@ function officialLetter(ids, fields = {}, details = []) {
     signer,
   } = fields;
   const sections = [];
-  const header = [agency, subject || "О рассмотрении обращения"]
-    .filter(Boolean)
-    .join("\n\n");
-  sections.push(header);
+  if (formal)
+    sections.push(
+      ...[agency, subject || "О рассмотрении обращения"].filter(Boolean),
+    );
   if (greeting) sections.push(greeting.replace(/[!,.]+$/, "") + "!");
+  else if (!formal) sections.push("Здравствуйте!");
   const registration = [date, reg && "за № " + reg.replace(/^№\s*/, "")]
     .filter(Boolean)
     .join(" ");
-  sections.push(
-    "Ваше обращение" +
-      (registration ? ", зарегистрированное " + registration + "," : "") +
-      " рассмотрено. По существу поставленных вопросов сообщаем следующее.",
-  );
-  if (decision) sections.push(decision);
-  if (facts) sections.push("Установленные обстоятельства\n" + facts);
+  if (formal || registration)
+    sections.push(
+      (formal ? "По существу Вашего обращения" : "Отвечаем на ваше обращение") +
+        (registration
+          ? ", зарегистрированного " + registration + (formal ? "," : "")
+          : "") +
+        (formal ? " сообщаем следующее." : "."),
+    );
+  if (facts)
+    sections.push(
+      (formal ? "Установленные обстоятельства" : "Что удалось установить") +
+        "\n" +
+        facts,
+    );
   const norms = new Set(),
-    points = new Set(),
-    body = [];
+    points = new Set();
   for (const id of ids) {
     const point = courtPoint(id);
-    norms.add(legalText(id));
-    if (point) points.add(point);
-    body.push(official[id]);
-    if(id===0)body.push(ruling);
+    norms.add(formal ? legalText(id) : data[id][4]);
+    sections.push(formal ? official[id] : data[id][5]);
+    if (point && !points.has(point)) {
+      points.add(point);
+      const quote = courtExcerpt(point);
+      if (quote)
+        sections.push(
+          "В пункте " +
+            point +
+            " постановления Пленума Верховного Суда Российской Федерации от 27.06.2017 № 22 разъяснено следующее.\n\n«" +
+            quote.slice(0, -1) +
+            "».\n\n" +
+            (formal
+              ? "Применительно к поставленному вопросу"
+              : "Что это означает") +
+            "\n" +
+            courtMeaning[point],
+        );
+    }
   }
-  if (body.length) {
-    const text = [...new Set([...body, ...details])].join("\n\n");
+  sections.push(...new Set(details));
+  if (norms.size)
     sections.push(
-      (decision || facts || ids.length > 1
-        ? "Разъяснения по существу обращения\n"
-        : "") + text,
+      (formal ? "Правовые основания" : "На чём основан ответ") +
+        "\n" +
+        [...norms].join(".\n") +
+        ".",
     );
-    const other = [...points].filter((n) => n !== 12);
-    if (other.length)
-      norms.add(
-        (other.length > 1 ? "пп. " : "п. ") +
-          other.sort((a, b) => a - b).join(", ") +
-          " постановления Пленума Верховного Суда Российской Федерации от 27.06.2017 № 22",
-      );
-    sections.push("Правовые основания\n" + [...norms].join(";\n") + ".");
-  }
   if (action) sections.push("Принятые меры\n" + action);
   if (appealOrder) sections.push("Порядок обжалования\n" + appealOrder);
+  const result =
+    decision ||
+    ids
+      .map((id) => conclusions[data[id][0]])
+      .filter(Boolean)
+      .join(" ") ||
+    action ||
+    facts;
+  if (result)
+    sections.push((formal ? "Итог по обращению" : "Итог") + "\n" + result);
   if (signer) sections.push(signer);
   return sections.join("\n\n");
 }

@@ -13,18 +13,7 @@ $("houses").innerHTML = [
   )
   .join("");
 function reply(d, formal) {
-  if (formal) return officialLetter([data.indexOf(d)]);
-  return (
-    (formal
-      ? "По существу Вашего обращения сообщаем следующее."
-      : "Здравствуйте!") +
-    "\n\n" +
-    d[5] +
-    "\n\nОснование — " +
-    d[4] +
-    "." +
-    (d === data[0] ? "\n\n" + ruling : "")
-  );
+  return composeLetter([data.indexOf(d)], formal);
 }
 groups.forEach((name, i) => $("group").add(new Option(name, i)));
 function filterExamples() {

@@ -11,7 +11,7 @@
 <textarea id="appeal" maxlength="100000" aria-label="Текст обращения" placeholder="Вставьте обращение жителя или выберите пример…"></textarea>
 <div class="row"><small>Удалите ФИО, адрес и другие личные данные</small><small id="count"></small></div>
 <div id="danger" role="alert" hidden>При запахе газа немедленно выйдите из помещения. Не трогайте выключатели. Позвоните 104 или 112 из безопасного места.</div>
-<div class="controls"><select id="tone" aria-label="Стиль ответа"><option>Простым языком</option><option selected>Официальный</option></select>
+<div class="controls"><select id="tone" aria-label="Стиль ответа"><option>Простым языком</option><option selected>Юридический</option></select>
 <button class="primary" id="make">Сформировать ответ →</button></div><p id="error" role="alert"></p></article>
 <article id="result"><div class="row"><b>Проект ответа</b><button class="link" data-open="sources">Основания и проверка</button></div>
 <textarea id="draft" aria-label="Проект ответа" placeholder="Здесь появится единый ответ. Его можно отредактировать перед выгрузкой."></textarea>
@@ -26,6 +26,6 @@
 <small>Ориентиры по ст. 8 и 12 закона № 59-ФЗ. Проверьте специальный порядок, компетенцию, исключения и продление срока. Основания контрольного мероприятия оцените отдельно по ст. 57–60 закона № 248-ФЗ.</small>
 <label for="decision">Вывод по обращению</label><textarea id="decision" placeholder="Какое решение принято и почему"></textarea><label for="facts">Установленные обстоятельства и документы</label><textarea id="facts" placeholder="Только подтверждённые сведения"></textarea><label for="action">Принятые меры</label><textarea id="action" placeholder="Укажите только фактически принятые меры и реквизиты документов"></textarea><label for="appealOrder">Порядок обжалования</label><textarea id="appealOrder" placeholder="Укажите применимый порядок, адресата и срок"></textarea><label for="topic">Дополнительная тема</label><select id="topic"><option value="-1">Определить автоматически</option></select>
 <button class="primary" onclick="this.closest('dialog').close()">Готово</button></dialog><dialog id="sources" aria-label="Основания и проверка"><div class="row"><b>Основания и проверка</b><button class="link" onclick="this.closest('dialog').close()">Закрыть ×</button></div><div id="links"></div><div id="evidence"></div></dialog></section>
-<article id="library" hidden><label id="sampleStyle" hidden>Образец ответа<select id="sampleTone"><option>Официальный</option><option>Простым языком</option></select></label><input type="search" id="query" placeholder="Поиск по теме, статье или номеру документа"><div id="filters"></div><p id="stats" class="muted"></p><div id="list"></div></article>
+<article id="library" hidden><label id="sampleStyle" hidden>Образец ответа<select id="sampleTone"><option>Юридический</option><option>Простым языком</option></select></label><input type="search" id="query" placeholder="Поиск по теме, статье или номеру документа"><div id="filters"></div><p id="stats" class="muted"></p><div id="list"></div></article>
 <div id="paper"></div><footer class="muted">ЖКХ.ПРАВО · Подбор по ключевым словам · Тексты обрабатываются в браузере</footer></main>
 <script>__JS__</script></html>
