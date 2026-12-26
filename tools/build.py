@@ -11,7 +11,7 @@ for doc in catalog:
 checked=Path('data/checked.txt').read_text().strip()
 js='const catalog='+json.dumps(catalog,ensure_ascii=False).replace('<',r'\u003c')+';\n'
 js+='const checked='+json.dumps(checked)+';\n'
-for part in ['topics','directions','arguments','editor','inspection','letter','catalog','import']:
+for part in ['topics','directions','arguments','editor','inspection','explanations','letter','catalog','import']:
     js+=Path('src/'+part+'.js').read_text()+'\n'
 layout=Path('src/layout.html').read_text()
 Path('index.html').write_text(layout.replace('__CSS__',Path('src/style.css').read_text()).replace('__JS__',js))

@@ -21,6 +21,11 @@ with sync_playwright() as pw:
     text=page.input_value('#draft')
     positions=[text.index(x) for x in ['Жилищная инспекция','О плате','Уважаемый Иван Иванович!','03.03.2026 за № 101','Оснований','Изучен договор','Правовые основания','Направлено уведомление','Порядок обжалования','Начальник отдела']]
     assert positions==sorted(positions)
+    assert 'В силу закона' in text and 'текущий ремонт' in text and 'первом этаже' in text
+    assert page.evaluate("""()=>data.every((d,i)=>[false,true].every(style=>{
+        const text=reply(d,style);
+        return explanationsByTopic[d[0]] && text.includes(explanationsByTopic[d[0]]) && !text.toLowerCase().includes("само по себе")
+    }))""")
     page.click('#clearBtn')
     page.click('nav button:nth-of-type(4)')
     page.locator('#list summary').first.click()

@@ -63,12 +63,9 @@ function officialLetter(ids, fields = {}, details = []) {
     norms.add(legalText(id));
     if (point) points.add(point);
     body.push(official[id]);
+    if(id===0)body.push(ruling);
   }
   if (body.length) {
-    if (points.has(12))
-      body.push(
-        "В пункте 12 постановления Пленума Верховного Суда Российской Федерации от 27.06.2017 № 22 разъяснено, что обязанность по оплате содержания и текущего ремонта общего имущества не зависит от фактического пользования им.",
-      );
     const text = [...new Set([...body, ...details])].join("\n\n");
     sections.push(
       (decision || facts || ids.length > 1
