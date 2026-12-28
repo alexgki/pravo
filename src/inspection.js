@@ -103,6 +103,11 @@ function generate() {
 
   const selected = +$("topic").value;
   const rows = analyse();
+  fields.passages = new Map();
+  for (const { id, text } of rows) {
+    if (!fields.passages.has(id)) fields.passages.set(id, []);
+    fields.passages.get(id).push(text);
+  }
   const missing = new Set(rows.filter((r) => r.id < 0).map((r) => r.text));
   if (selected >= 0) rows.push({ text: "", id: selected, context: -1 });
   const used = new Set(),
@@ -121,6 +126,19 @@ function generate() {
       node("summary", d[0], item);
       node("p", d[6], item);
       node("p", d[4], item);
+      for (const rule of relevantRules(id, fields.passages)) {
+        node("p", rule.ref, item);
+        if (rule.source) {
+          node(
+            "p",
+            "Историческое разъяснение. Письмо не устанавливает обязательных правил. Сверьте редакцию нормы на дату события.",
+            item,
+          );
+          link(...guidanceSources[rule.source], item);
+        }
+      }
+      const judgment = judicialAnalysis(id, fields.passages, formal);
+      if (judgment) link(judgment.label, judgment.url, item);
       const article = d[4].match(/ст\. (\d+)/)?.[1];
       const law = catalog.find((c) =>
         c.title.startsWith("ЖК РФ Статья " + article + "."),

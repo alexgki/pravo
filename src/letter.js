@@ -89,9 +89,30 @@ function composeLetter(ids, formal, fields = {}, details = []) {
         "\n" +
         facts,
     );
+  const management = (fields.passages?.get(28) || []).map(normal);
+  const temporary = management.some(municipalAppointment);
+  const temporaryOnly =
+    temporary &&
+    !management.some((t) => /собрани|голосован|смен|поменя/.test(t));
+  const temporaryResult =
+    "Для проверки полномочий временной управляющей организации необходимо сопоставить решение муниципалитета, срок его действия и сведения реестра лицензий.";
+  const included = new Set();
   const norms = new Set(),
     points = new Set();
   for (const id of ids) {
+    if (id === 28 && temporary) {
+      norms.add("ч. 17 ст. 161 ЖК РФ");
+      sections.push(
+        formal
+          ? "Если способ управления домом не выбран либо не реализован или управляющая организация не определена, в предусмотренных законом случаях орган местного самоуправления определяет управляющую организацию на срок не более одного года."
+          : "Если собственники не выбрали способ управления домом или их решение не удалось выполнить, муниципалитет в предусмотренных законом случаях может временно назначить управляющую организацию на срок до одного года.",
+      );
+      if (temporaryOnly) {
+        const position = judicialAnalysis(id, fields.passages, formal);
+        if (position) sections.push(position.paragraph);
+        continue;
+      }
+    }
     const point = courtPoint(id);
     norms.add(formal ? legalText(id) : data[id][4]);
     sections.push(formal ? official[id] : data[id][5]);
@@ -112,6 +133,17 @@ function composeLetter(ids, formal, fields = {}, details = []) {
             courtMeaning[point],
         );
     }
+    for (const rule of relevantRules(id, fields.passages)) {
+      if (included.has(rule)) continue;
+      included.add(rule);
+      norms.add(rule.ref);
+      sections.push(formal ? rule.legal : rule.plain);
+    }
+    const judgment = judicialAnalysis(id, fields.passages, formal);
+    if (judgment && !included.has(judgment.label)) {
+      included.add(judgment.label);
+      sections.push(judgment.paragraph);
+    }
   }
   sections.push(...new Set(details));
   if (norms.size)
@@ -126,7 +158,9 @@ function composeLetter(ids, formal, fields = {}, details = []) {
   const result =
     decision ||
     ids
-      .map((id) => conclusions[data[id][0]])
+      .map((id) =>
+        id === 28 && temporaryOnly ? temporaryResult : conclusions[data[id][0]],
+      )
       .filter(Boolean)
       .join(" ") ||
     action ||

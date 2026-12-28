@@ -111,3 +111,21 @@ with sync_playwright() as pw:
     print(page.evaluate("document.body.scrollHeight"))
     assert not errors,errors
     print("Compact layout OK")
+
+    assert page.evaluate("""() => data.every((_,id)=>reasoningRules.some(r=>r.ids.includes(id)&&r.legal&&r.plain))""")
+    page.fill('#appeal','Администрация назначила временную управляющую организацию. Как вносится запись в реестр лицензий?')
+    page.click('#make')
+    assert '31 Обзора' in page.input_value('#draft')
+    assert 'необходимо надлежащее решение собственников' not in page.input_value('#draft')
+    page.fill('#appeal','В подъезде не убирают. Как проверить качество уборки без председателя совета дома?')
+    page.click('#make')
+    assert 'АКПИ14-1289' in page.input_value('#draft')
+    assert page.evaluate("""() => {
+      const both=composeLetter([3,38],true,{passages:new Map([[3,['контроль']],[38,['контроль']]])});
+      return both.split('АКПИ14-1289').length===2 &&
+        both.split(relevantRules(3)[0].legal).length===2 &&
+        !composeLetter([28],false,{passages:new Map([[28,['Смена УК по решению собрания']]])}).includes('31 Обзора') &&
+        [true,false].every(formal=>composeLetter([0],formal).includes(formal?relevantRules(0)[0].legal:relevantRules(0)[0].plain))
+    }""")
+    assert not errors,errors
+    print('Reasoning OK')

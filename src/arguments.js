@@ -104,6 +104,7 @@ function analyse() {
   for (const text of parts()) {
     const s = normal(text);
     let ids = data.flatMap((d, i) => (d[3](s) ? [i] : []));
+    if (municipalAppointment(s) && !ids.includes(28)) ids.push(28);
     if (
       /не (моют|убирают|убирали|мыли)|гряз/.test(s) &&
       /подъезд|лестниц/.test(s) &&
