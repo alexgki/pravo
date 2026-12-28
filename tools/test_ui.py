@@ -19,8 +19,13 @@ with sync_playwright() as pw:
     page.click('#record .primary')
     page.click('#make')
     text=page.input_value('#draft')
-    positions=[text.index(x) for x in ['Жилищная инспекция','О плате','Уважаемый Иван Иванович!','03.03.2026 за № 101','Изучен договор','В пункте 12','«Наниматели','Применительно к поставленному вопросу','Правовые основания','Направлено уведомление','Порядок обжалования','Итог по обращению','Оснований','Начальник отдела']]
+    positions=[text.index(x) for x in ['Жилищная инспекция','О плате','Уважаемый Иван Иванович!','03.03.2026 за № 101','Изучен договор','В пункте 12','«Наниматели','В плату за содержание жилого помещения входят','Правовые основания','Направлено уведомление','Порядок обжалования','Итог по обращению','Оснований','Начальник отдела']]
     assert positions==sorted(positions)
+    for draft in (text,page.evaluate("reply(data[0],false)")):
+        assert "Применительно к поставленному вопросу" not in draft
+        assert "Количество поездок" not in draft
+        assert "техническое обслуживание и текущий ремонт лифта" in draft
+        assert "пользуется он лифтом или нет" in draft
     assert 'В силу закона' in text and 'текущий ремонт' in text and 'первом этаже' in text
     assert page.evaluate("""()=>data.every((d,i)=>[false,true].every(style=>{
         const text=reply(d,style);
