@@ -98,71 +98,204 @@ function parts() {
         ),
     );
 }
+// Analyse complete questions and sentences locally, retaining the original paragraph for review.
+const followUps = new Map([
+  [
+    1,
+    "Попросите измерить температуру воздуха в комнате и указать в акте дату, время, место и результат замера. Получите свой экземпляр акта.",
+  ],
+  [
+    2,
+    "Попросите составить акт осмотра квартиры и кровли. В акте важно указать место протечки, возможную причину и все видимые повреждения.",
+  ],
+  [
+    3,
+    "Сопоставьте график уборки с датами пропущенных работ. Приложите фотографии с датой съёмки и попросите оформить акт о нарушении качества уборки.",
+  ],
+  [
+    4,
+    "Запишите номер заявки об остановке лифта. Для подтверждения длительности простоя запросите сведения о времени остановки и возобновления работы.",
+  ],
+  [
+    13,
+    "Попросите зафиксировать в акте температуру горячей воды в точке водоразбора, время и условия измерения.",
+  ],
+]);
 function analyse() {
   const rows = [];
   let last = -1;
   for (const text of parts()) {
-    const s = normal(text);
-    let ids = data.flatMap((d, i) => (d[3](s) ? [i] : []));
-    if (municipalAppointment(s) && !ids.includes(28)) ids.push(28);
-    if (
-      /не (моют|убирают|убирали|мыли)|гряз/.test(s) &&
-      /подъезд|лестниц/.test(s) &&
-      !ids.includes(3)
-    )
-      ids.push(3);
-    if (
-      /не греют батареи|холодные батареи|нет тепла|нет отопления/.test(s) &&
-      !ids.includes(1)
-    )
-      ids.push(1);
-    if (
-      /(горяч.{1,6}вод|гвс).{0,24}(отсутств|не было)|не было горяч/.test(s) &&
-      !ids.includes(12)
-    )
-      ids.push(12);
-    if (/перерасч|пересчит/.test(s) && !common(s)) {
-      const current = ids.find((i) => i < 19);
-      const context = current ?? last;
+    const subjects = new Set();
+    for (const sentence of text.split(/(?<=[.!;])\s+(?=[А-ЯЁа-яё])/u)) {
+      const s = normal(sentence);
+      if (/^(перерасчет не (нужен|прошу|требую)|не прошу (сделать )?перерасчет|не прошу (выдать )?предписание|проверку проводить не нужно)$/.test(s)) continue;
+      if (!s) continue;
+      let ids = data.flatMap((d, i) => (d[3](s) ? [i] : []));
+      if (ids.includes(61) && !/трещин|поврежд|разруш/.test(s))
+        ids = ids.filter((i) => i !== 9);
+      if (ids.includes(54) || ids.includes(55))
+        ids = ids.filter((i) => i !== 16);
+      if (ids.includes(62)) ids = ids.filter((i) => i !== 29);
+      if (
+        /не (?:прошу|требую) (?:провести )?проверк|проверку (?:проводить )?не (?:прошу|нужно)/.test(
+          s,
+        )
+      )
+        ids = ids.filter((i) => i !== 46);
+      if (/не прошу (?:выдать )?предписани/.test(s))
+        ids = ids.filter((i) => i !== 47);
+      if (
+        /не (?:прошу|требую) (?:сделать )?перерасчет|перерасчет.{0,8}не (?:прошу|нужен|требую)/.test(
+          s,
+        )
+      )
+        ids = ids.filter((i) => i < 37 || i > 40);
+      if (/^купил[аи]? квартиру$/.test(s) && data[53][3](normal(text)))
+        continue;
+      const temperature = sentence.match(
+        /(?:в квартире|в комнате|дома)\s+(?:всего |только )?([1][0-7](?:[.,]\d)?)\s*(?:градус|°|[сc](?![а-я]))/i,
+      );
+      if (temperature) {
+        if (!ids.includes(1)) ids.push(1);
+        rows.push({
+          text,
+          id: 1,
+          context: -1,
+          detail:
+            "По Вашим сведениям, температура воздуха в помещении составляет " +
+            temperature[1] +
+            " °C. Чтобы оценить качество отопления, важно установить, в какой комнате, когда и как проводился замер.",
+        });
+      }
+      if (municipalAppointment(s) && !ids.includes(28)) ids.push(28);
+      if (
+        /не (моют|убирают|убирали|мыли)|гряз/.test(s) &&
+        /подъезд|лестниц/.test(s) &&
+        !ids.includes(3)
+      )
+        ids.push(3);
+      if (
+        /не греют батареи|холодные батареи|нет тепла|нет отопления/.test(s) &&
+        !ids.includes(1)
+      )
+        ids.push(1);
+      if (
+        /(горяч.{1,6}вод|гвс).{0,24}(отсутств|не было)|не было горяч/.test(s) &&
+        !ids.includes(12)
+      )
+        ids.push(12);
+      for (const id of ids) if (id < 19) subjects.add(id);
       if (
         ids.includes(37) &&
-        context >= 0 &&
-        context < 19 &&
-        !/за (жку|услуги жкх)/.test(s)
+        subjects.size > 1 &&
+        !/за (жку|услуги жкх)/.test(s) &&
+        !ids.some((i) => i < 19)
       ) {
-        ids = ids.map((i) =>
-          i === 37
-            ? [1, 11, 12, 13, 14, 15, 16, 18].includes(context)
-              ? 39
-              : 38
-            : i,
-        );
+        ids = ids.filter((i) => i !== 37);
+        for (const context of subjects)
+          rows.push({
+            text,
+            id: [1, 11, 12, 13, 14, 15, 16, 18].includes(context) ? 39 : 38,
+            context,
+          });
+        if (!ids.length) continue;
       }
-    }
-    if (
-      !ids.length &&
-      last >= 0 &&
-      /^(в |за |с |и в ).*(снова|опять|так же|то же|повтор)|^снова то же/.test(
-        s,
+      if (ids.includes(37) && !common(s)) {
+        const current = ids.find((i) => i < 19);
+        const context = current ?? last;
+        if (
+          ids.includes(37) &&
+          context >= 0 &&
+          context < 19 &&
+          !/за (жку|услуги жкх)/.test(s)
+        ) {
+          ids = ids.map((i) =>
+            i === 37
+              ? [1, 11, 12, 13, 14, 15, 16, 18].includes(context)
+                ? 39
+                : 38
+              : i,
+          );
+        }
+      }
+      if (
+        !ids.length &&
+        last >= 0 &&
+        /^(в |за |с |и в ).*(снова|опять|так же|то же|повтор)|^снова то же/.test(
+          s,
+        )
       )
-    )
-      ids = [last];
-    const subject = ids.find((i) => i < requestStart);
-    const prior = last;
-    if (subject !== undefined && !(subject >= 37 && subject <= 39 && last >= 0))
-      last = subject;
-    if (!ids.length) ids = [-1];
-    for (const id of ids)
-      rows.push({
-        text,
-        id,
-        context:
-          id >= requestStart && id <= requestStart + 2
-            ? last
-            : id === 38 || id === 39
-              ? (ids.find((i) => i < 19) ?? prior)
-              : -1,
-      });
+        ids = [last];
+      const subject = ids.find((i) => i < requestStart || i >= casesStart);
+      const target = subject ?? last;
+      const evidence =
+        /зафиксир|доказать|подтвердить нарушение|составить акт|оформить акт/.test(
+          s,
+        ) && followUps.has(target);
+      if (evidence)
+        rows.push({
+          text,
+          id: target,
+          context: -1,
+          detail: followUps.get(target),
+        });
+      if (!ids.length && evidence) continue;
+      if (
+        !ids.length &&
+        last === 53 &&
+        /должен ли я его платить|кто должен (?:его )?платить|нужно ли мне платить/.test(
+          s,
+        )
+      )
+        ids.push(last);
+      if (
+        !ids.length &&
+        last >= 0 &&
+        /^(?:кто должен устранить протечку|кто отвечает за (?:уборку|ремонт)|куда (?:мне )?обратиться|кто (?:за это )?отвечает|что (?:мне )?делать)$/.test(
+          s,
+        ) &&
+        [1, 2, 3, 4, 13, 56, 59].includes(last)
+      ) {
+        rows.push({
+          text,
+          id: last,
+          context: -1,
+          detail:
+            last === 59
+              ? "Уточните в местной администрации, кто обслуживает площадку."
+              : last === 3
+                ? "За организацию уборки отвечает лицо, которое обеспечивает содержание общего имущества дома. При управлении домом управляющей организацией обратитесь к ней."
+                : "Сообщите о неисправности в аварийно-диспетчерскую службу дома. Назовите адрес, опишите проблему и запишите номер заявки.",
+        });
+        continue;
+      }
+      if (
+        !ids.length &&
+        /^(здравствуйте|добрый день|спасибо|благодарю)$/.test(s)
+      )
+        continue;
+      const prior = last;
+      if (
+        subject !== undefined &&
+        !(subject >= 37 && subject <= 39 && last >= 0)
+      )
+        last = subject;
+      if (!ids.length) {
+        ids = [-1];
+        last = -1;
+      }
+      for (const id of ids)
+        rows.push({
+          text,
+          id,
+          context:
+            id >= requestStart && id <= requestStart + 2
+              ? last
+              : id === 38 || id === 39
+                ? (ids.find((i) => i < 19) ?? prior)
+                : -1,
+        });
+    }
   }
   return rows;
 }

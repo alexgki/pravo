@@ -94,7 +94,7 @@ with sync_playwright() as pw:
     page.click('#make')
     draft=page.input_value('#draft')
     assert all(x in draft for x in ('209-ФЗ','354','491','29(1)')) and 'undefined' not in draft
-    assert page.evaluate('official.length===data.length && data.length===53')
+    assert page.evaluate('official.length===data.length && data.length===63')
     assert not errors,errors
     print('New directions OK')
 
@@ -134,3 +134,19 @@ with sync_playwright() as pw:
     }""")
     assert not errors,errors
     print('Reasoning OK')
+
+    for query,expected,phrases in [
+        ('В квартире всего 15 °C. Как это зафиксировать? Как сделать перерасчёт?', [1,39], ['15 °C','результат замера','Снижение платы за отопление']),
+        ('В подъезде не убирают. В квартире холодно. Прошу сделать перерасчёт.', [1,3,38,39], ['стоимость уборки','Снижение платы за отопление']),
+        ('Отключили свет за долги. Погасил долг, когда включат?', [54,55], ['20 дней','двух календарных дней']),
+        ('Купил квартиру. Обязан ли я погашать долг прежнего владельца?', [53], ['капитальный ремонт']),
+        ('В квартире холодно. Перерасчёт не нужен.', [1], ['отоплен']),
+        ('На фасаде рекламный щит. Во дворе сломаны качели.', [59,61], ['реклам','площадки']),
+    ]:
+        page.fill('#appeal',query)
+        page.click('#make')
+        assert page.evaluate('detect().map(d=>data.indexOf(d))')==expected,query
+        assert 'не распознана' not in page.inner_text('#basis'),query
+        assert all(p in page.input_value('#draft') for p in phrases),query
+    assert not errors,errors
+    print('Context OK')

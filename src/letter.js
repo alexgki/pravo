@@ -137,7 +137,7 @@ function composeLetter(ids, formal, fields = {}, details = []) {
     for (const rule of relevantRules(id, fields.passages)) {
       if (included.has(rule)) continue;
       included.add(rule);
-      norms.add(rule.ref);
+      if (rule.ref !== data[id][4]) norms.add(rule.ref);
       sections.push(formal ? rule.legal : rule.plain);
     }
     const judgment = judicialAnalysis(id, fields.passages, formal);

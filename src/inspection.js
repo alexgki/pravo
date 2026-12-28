@@ -114,10 +114,10 @@ function generate() {
     explanations = new Set();
   $("links").replaceChildren();
   $("evidence").replaceChildren();
-  for (const { id, context } of rows) {
+  for (const { id, context, detail: answer } of rows) {
     const d = data[id];
     if (!d) continue;
-    const detail = contextReason(id, context);
+    const detail = answer || contextReason(id, context);
     if (!used.has(id)) {
       used.add(id);
       const point = courtPoint(id);
@@ -127,7 +127,7 @@ function generate() {
       node("p", d[6], item);
       node("p", d[4], item);
       for (const rule of relevantRules(id, fields.passages)) {
-        node("p", rule.ref, item);
+        if (rule.ref !== d[4]) node("p", rule.ref, item);
         if (rule.source) {
           node(
             "p",
