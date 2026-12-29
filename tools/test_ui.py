@@ -94,7 +94,7 @@ with sync_playwright() as pw:
     page.click('#make')
     draft=page.input_value('#draft')
     assert all(x in draft for x in ('209-ФЗ','354','491','29(1)')) and 'undefined' not in draft
-    assert page.evaluate('official.length===data.length && data.length===63')
+    assert page.evaluate('official.length===data.length && data.length===67')
     assert not errors,errors
     print('New directions OK')
 
@@ -150,3 +150,14 @@ with sync_playwright() as pw:
         assert all(p in page.input_value('#draft') for p in phrases),query
     assert not errors,errors
     print('Context OK')
+    for query, phrases in [
+        ('В подъезде не убирают. В квартире холодно. Прошу провести проверку.', ['По уборке сравнивают','При оценке отопления']),
+        ('Соседи сверху затопили квартиру. В какой срок составят акт?', ['12 часов','вине соседа']),
+        ('Как опломбировать новый счётчик воды? Это бесплатно?', ['производится без взимания платы','без взимания платы с потребителя','нарушили пломбу']),
+    ]:
+        page.fill('#appeal',query)
+        page.select_option('#tone',index=1)
+        page.click('#make')
+        assert all(page.input_value('#draft').count(x)==1 for x in phrases),query
+        assert 'не распознана' not in page.inner_text('#basis'),query
+    print('Shared requests OK')

@@ -128,9 +128,31 @@ function analyse() {
     const subjects = new Set();
     for (const sentence of text.split(/(?<=[.!;])\s+(?=[А-ЯЁа-яё])/u)) {
       const s = normal(sentence);
-      if (/^(перерасчет не (нужен|прошу|требую)|не прошу (сделать )?перерасчет|не прошу (выдать )?предписание|проверку проводить не нужно)$/.test(s)) continue;
+      if (
+        /^(перерасчет не (нужен|прошу|требую)|не прошу (сделать )?перерасчет|не прошу (выдать )?предписание|проверку проводить не нужно)$/.test(
+          s,
+        )
+      )
+        continue;
       if (!s) continue;
       let ids = data.flatMap((d, i) => (d[3](s) ? [i] : []));
+      if (ids.includes(64)) ids = ids.filter((i) => i !== 21);
+      if (
+        last === 21 &&
+        /сколько стоит|это бесплатно|нужно ли платить|это платно/.test(s) &&
+        !ids.length
+      )
+        ids.push(64);
+      if (
+        last === 63 &&
+        /кто (?:составит|составляет|должен составить)|как (?:это )?зафиксировать|в какой срок|когда составят|копию акта/.test(
+          s,
+        ) &&
+        ids.every((i) => i === 50)
+      )
+        ids = [63];
+      if (ids.includes(63) && /акт.{0,12}залив/.test(s))
+        ids = ids.filter((i) => i !== 50);
       if (ids.includes(61) && !/трещин|поврежд|разруш/.test(s))
         ids = ids.filter((i) => i !== 9);
       if (ids.includes(54) || ids.includes(55))
@@ -185,6 +207,15 @@ function analyse() {
       )
         ids.push(12);
       for (const id of ids) if (id < 19) subjects.add(id);
+      // A shared request for inspection may concern several problems in this paragraph.
+      if (subjects.size > 1 && !ids.some((i) => i < 19)) {
+        const shared = ids.filter((i) => i >= requestStart && i <= requestStart + 2);
+        for (const id of shared) {
+          for (const context of subjects) rows.push({ text, id, context });
+          ids = ids.filter((i) => i !== id);
+        }
+        if (shared.length && !ids.length) continue;
+      }
       if (
         ids.includes(37) &&
         subjects.size > 1 &&
