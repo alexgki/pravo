@@ -161,3 +161,25 @@ with sync_playwright() as pw:
         assert all(page.input_value('#draft').count(x)==1 for x in phrases),query
         assert 'не распознана' not in page.inner_text('#basis'),query
     print('Shared requests OK')
+    page.click('#requestsNav')
+    assert page.is_visible('#plan') and not page.is_visible('#result')
+    assert page.evaluate('data.every((_,i)=>inquiryRules.has(i))')
+    page.fill('#appeal','В квартире холодно. Звонила диспетчеру. Прошу сделать перерасчёт. В подъезде не убирают.')
+    page.wait_for_selector('#needs h3')
+    page.wait_for_function("document.querySelector('#needs').innerText.includes('График уборки')")
+    plan=page.evaluate('planText()')
+    assert all(x in plan for x in ['Акты замеров','журнала обращений','График уборки','расчёт её изменения'])
+    page.locator('#needs input').first.uncheck()
+    assert 'Акты замеров' not in page.evaluate('planText()')
+    page.click('#returnEditor')
+    page.click('#requestsNav')
+    assert not page.locator('#needs input').first.is_checked()
+    page.set_viewport_size(dict(width=360,height=800))
+    assert page.evaluate('document.body.scrollWidth')<=360
+    page.click('#clearBtn')
+    assert page.is_disabled('#copyPlan') and page.is_visible('#plan')
+    page.fill('#appeal','Где архив?')
+    page.wait_for_selector('#needs summary')
+    assert page.is_disabled('#exportPlan')
+    assert not errors,errors
+    print('Inquiries OK')

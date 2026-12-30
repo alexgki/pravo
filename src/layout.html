@@ -1,6 +1,6 @@
 <!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ЖКХ.ПРАВО</title>
 <link rel="icon" href="data:,"><style>__CSS__</style>
-<header><nav><strong>▥ ЖКХ<span>.ПРАВО</span></strong><button class="active">Конструктор ответа</button><button>Правовая база</button><button>Практика</button><button>Шаблоны</button><button id="guide">Разъяснения законодателя и правоприменителя</button></nav></header>
+<header><nav><strong>▥ ЖКХ<span>.ПРАВО</span></strong><button class="active">Конструктор ответа</button><button>Правовая база</button><button>Практика</button><button>Шаблоны</button><button id="guide">Разъяснения законодателя и правоприменителя</button><button id="requestsNav">Запросы</button></nav></header>
 <main><div class="hero"><h1 id="heading"></h1><div class="muted" id="sub"></div>
 <svg viewBox="0 0 410 136" fill="#dfebf6" stroke="#90adc8" stroke-width="1.2"><defs><pattern id="win" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M4 4h6v8H4z" fill="#fff"/></pattern></defs><circle cx="288" cy="80" r="67" fill="#cfedea" stroke="none"/><g id="houses"></g><path d="M0 135H410M35 64h38m257-28h41M100 30h43"/><g fill="#94d5ca"><circle cx="65" cy="111" r="14"/><circle cx="180" cy="105" r="19"/><circle cx="356" cy="110" r="16"/></g><path d="M65 110v25m115-32v32m176-25v25"/></svg></div>
 <section id="formPage" class="grid">
@@ -11,9 +11,14 @@
 <textarea id="appeal" maxlength="100000" aria-label="Текст обращения" placeholder="Вставьте обращение жителя или выберите пример…"></textarea>
 <div class="row"><small>Удалите ФИО, адрес и другие личные данные</small><small id="count"></small></div>
 <div id="danger" role="alert" hidden>При запахе газа немедленно выйдите из помещения. Не трогайте выключатели. Позвоните 104 или 112 из безопасного места.</div>
-<div class="controls"><select id="tone" aria-label="Стиль ответа"><option>Простым языком</option><option selected>Юридический</option></select>
+<button class="primary" id="returnEditor" onclick="page(0)" hidden>К конструктору ответа →</button><div class="controls"><select id="tone" aria-label="Стиль ответа"><option>Простым языком</option><option selected>Юридический</option></select>
 <button class="primary" id="make">Сформировать ответ →</button></div><p id="error" role="alert"></p></article>
-<article id="result"><div class="row"><b>Проект ответа</b><button class="link" data-open="sources">Основания и проверка</button></div>
+<article id="plan" hidden>
+<div class="row"><b>Что запросить</b><span id="picked" role="status"></span></div>
+<div id="needs"></div>
+<small>Оставьте только недостающие сведения за спорный период. Проверьте адресата и полномочия. Отправка не производится.</small>
+<div class="row"><button id="copyPlan" class="link">Копировать</button><button class="primary" id="exportPlan">Скачать .txt ↓</button></div>
+</article><article id="result"><div class="row"><b>Проект ответа</b><button class="link" data-open="sources">Основания и проверка</button></div>
 <textarea id="draft" aria-label="Проект ответа" placeholder="Здесь появится единый ответ. Его можно отредактировать перед выгрузкой."></textarea>
 <div id="basis" role="status" class="muted"></div>
 <div class="row"><button class="link" id="copy">Копировать</button><button class="link" id="word">Word ↓</button><button class="link" id="print">Печать / PDF</button><button class="link" id="save">Скачать .txt ↓</button></div></article><dialog id="uploadBox" aria-label="Файлы обращения"><div class="row"><b>Файлы обращения</b><button class="link" onclick="this.closest('dialog').close()">Закрыть ×</button></div><div class="upload"><label for="files">Загрузить обращения</label><input id="files" type="file" multiple accept=".txt,.docx,.pdf,.png,.jpg,.jpeg"><small>PDF, DOCX, TXT, JPG, PNG · до 20 МБ каждый. Текст добавится ниже. Обработка на устройстве.</small><label><input type="checkbox" id="forceScan"> Распознать все страницы PDF как сканы</label><div id="progress" role="status"></div></div>

@@ -576,8 +576,37 @@ footer {
     display: none;
   }
 }
+
+/* Inspector workspace */
+header{background:linear-gradient(112deg,#102943,#10394b)}
+nav{gap:10px}
+nav strong{margin-right:4px}
+nav button{font-weight:500}
+#requestsNav{border:1px solid #639498;border-radius:10px;padding:8px 14px;color:#c1fff1}
+#requestsNav.active,#requestsNav:hover{background:#a2f1e0;color:#113e43}
+#formPage article{border-radius:16px;box-shadow:0 6px 22px #19355109}
+#formPage textarea:focus{outline:2px solid #128578;outline-offset:1px}
+#formPage.planning :is(#result,#tabs,.controls){display:none}
+#picked{border-radius:18px;background:#dff7f0;color:#07695e;font-weight:600;font-size:13px;padding:4px 12px}
+#needs{height:clamp(240px,calc(100dvh - 416px),620px);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;scrollbar-width:thin}
+#needs h3{margin:0;padding:9px 12px;font-size:14px;color:#174663;border-radius:9px;background:#ebf3fa}
+#needs label{display:flex;align-items:flex-start;gap:12px;padding:13px 10px;margin:0;cursor:pointer;border-bottom:1px solid #e4ecf1;font-weight:normal}
+#needs label:hover{background:#f5fbfb}
+#needs input{flex:none;width:18px;height:18px;margin:1px 0;accent-color:#07756b}
+#needs small,#needs em{display:block;font:normal 13px/1.45 Arial;color:#09685f;margin-bottom:4px}
+#needs em{color:#53677f;margin:4px 0 0}
+#needs input:not(:checked)+span{text-decoration:line-through;color:#66798f}
+#needs details{background:#fff5da;padding:10px;margin:0 0 12px;border-radius:9px}
+#plan button:disabled{opacity:.55;cursor:default}
+#returnEditor{justify-content:center}
+@media(max-width:850px){
+ nav #guide{grid-column:span 1;font-size:12px}
+ #requestsNav{justify-self:start}
+ #formPage.planning #appeal{min-height:100px;height:120px}
+ #needs{height:45dvh}
+}
 </style>
-<header><nav><strong>▥ ЖКХ<span>.ПРАВО</span></strong><button class="active">Конструктор ответа</button><button>Правовая база</button><button>Практика</button><button>Шаблоны</button><button id="guide">Разъяснения законодателя и правоприменителя</button></nav></header>
+<header><nav><strong>▥ ЖКХ<span>.ПРАВО</span></strong><button class="active">Конструктор ответа</button><button>Правовая база</button><button>Практика</button><button>Шаблоны</button><button id="guide">Разъяснения законодателя и правоприменителя</button><button id="requestsNav">Запросы</button></nav></header>
 <main><div class="hero"><h1 id="heading"></h1><div class="muted" id="sub"></div>
 <svg viewBox="0 0 410 136" fill="#dfebf6" stroke="#90adc8" stroke-width="1.2"><defs><pattern id="win" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M4 4h6v8H4z" fill="#fff"/></pattern></defs><circle cx="288" cy="80" r="67" fill="#cfedea" stroke="none"/><g id="houses"></g><path d="M0 135H410M35 64h38m257-28h41M100 30h43"/><g fill="#94d5ca"><circle cx="65" cy="111" r="14"/><circle cx="180" cy="105" r="19"/><circle cx="356" cy="110" r="16"/></g><path d="M65 110v25m115-32v32m176-25v25"/></svg></div>
 <section id="formPage" class="grid">
@@ -588,9 +617,14 @@ footer {
 <textarea id="appeal" maxlength="100000" aria-label="Текст обращения" placeholder="Вставьте обращение жителя или выберите пример…"></textarea>
 <div class="row"><small>Удалите ФИО, адрес и другие личные данные</small><small id="count"></small></div>
 <div id="danger" role="alert" hidden>При запахе газа немедленно выйдите из помещения. Не трогайте выключатели. Позвоните 104 или 112 из безопасного места.</div>
-<div class="controls"><select id="tone" aria-label="Стиль ответа"><option>Простым языком</option><option selected>Юридический</option></select>
+<button class="primary" id="returnEditor" onclick="page(0)" hidden>К конструктору ответа →</button><div class="controls"><select id="tone" aria-label="Стиль ответа"><option>Простым языком</option><option selected>Юридический</option></select>
 <button class="primary" id="make">Сформировать ответ →</button></div><p id="error" role="alert"></p></article>
-<article id="result"><div class="row"><b>Проект ответа</b><button class="link" data-open="sources">Основания и проверка</button></div>
+<article id="plan" hidden>
+<div class="row"><b>Что запросить</b><span id="picked" role="status"></span></div>
+<div id="needs"></div>
+<small>Оставьте только недостающие сведения за спорный период. Проверьте адресата и полномочия. Отправка не производится.</small>
+<div class="row"><button id="copyPlan" class="link">Копировать</button><button class="primary" id="exportPlan">Скачать .txt ↓</button></div>
+</article><article id="result"><div class="row"><b>Проект ответа</b><button class="link" data-open="sources">Основания и проверка</button></div>
 <textarea id="draft" aria-label="Проект ответа" placeholder="Здесь появится единый ответ. Его можно отредактировать перед выгрузкой."></textarea>
 <div id="basis" role="status" class="muted"></div>
 <div class="row"><button class="link" id="copy">Копировать</button><button class="link" id="word">Word ↓</button><button class="link" id="print">Печать / PDF</button><button class="link" id="save">Скачать .txt ↓</button></div></article><dialog id="uploadBox" aria-label="Файлы обращения"><div class="row"><b>Файлы обращения</b><button class="link" onclick="this.closest('dialog').close()">Закрыть ×</button></div><div class="upload"><label for="files">Загрузить обращения</label><input id="files" type="file" multiple accept=".txt,.docx,.pdf,.png,.jpg,.jpeg"><small>PDF, DOCX, TXT, JPG, PNG · до 20 МБ каждый. Текст добавится ниже. Обработка на устройстве.</small><label><input type="checkbox" id="forceScan"> Распознать все страницы PDF как сканы</label><div id="progress" role="status"></div></div>
@@ -1292,6 +1326,14 @@ function analyse() {
         continue;
       if (!s) continue;
       let ids = data.flatMap((d, i) => (d[3](s) ? [i] : []));
+      if (
+        !ids.length &&
+        [1, 2, 3, 4, 11, 12, 13, 14, 15, 16].includes(last) &&
+        /^(?:я )?(?:звонил[аи]?|обращал[аи]сь|позвонил[аи]?|оставил[аи]?|подал[аи]?).{0,30}(?:диспетчер|заявк)/.test(
+          s,
+        )
+      )
+        ids.push(last);
       if (ids.includes(64)) ids = ids.filter((i) => i !== 21);
       if (
         last === 21 &&
@@ -1365,7 +1407,9 @@ function analyse() {
       for (const id of ids) if (id < 19) subjects.add(id);
       // A shared request for inspection may concern several problems in this paragraph.
       if (subjects.size > 1 && !ids.some((i) => i < 19)) {
-        const shared = ids.filter((i) => i >= requestStart && i <= requestStart + 2);
+        const shared = ids.filter(
+          (i) => i >= requestStart && i <= requestStart + 2,
+        );
         for (const id of shared) {
           for (const context of subjects) rows.push({ text, id, context });
           ids = ids.filter((i) => i !== id);
@@ -1794,9 +1838,11 @@ function choose(i) {
   for (const id of ["deadline", "progress", "basis", "links", "evidence"])
     $(id).replaceChildren();
   $("samples").close();
-  page(0);
+  const planning=current===5;
   $("appeal").value = data[i]?.[2] || "";
   $("topic").value = -1;
+  planKey=null;
+  page(planning?5:0);
   reset();
   $("appeal").focus();
 }
@@ -2825,6 +2871,7 @@ function page(i) {
     "Судебная практика",
     "Шаблоны ответов",
     "Разъяснения",
+    "Запросы",
   ][i];
   $("sub").textContent = [
     "Рабочее место инспектора · Разбор обращений по вопросам ЖКХ",
@@ -2832,11 +2879,20 @@ function page(i) {
     "Выборка актов Верховного и Конституционного судов РФ",
     "Выберите тему для просмотра текста",
     "Нормы закона и разъяснения Пленума Верховного суда РФ",
+    "План сбора сведений по доводам обращения",
   ][i];
-  $("formPage").hidden = !!i;
-  $("library").hidden = !i;
+  const planning = i === 5;
+  $("formPage").hidden = !!i && !planning;
+  $("formPage").classList.toggle("planning", planning);
+  $("plan").hidden = $("returnEditor").hidden = !planning;
+  $("library").hidden = !i || planning;
+  if (planning) {
+    view(false);
+    showPlan();
+  }
+
   $("query").value = "";
-  render();
+  if (!planning) render();
   scrollTo(0, 0);
 }
 document
@@ -2851,6 +2907,464 @@ filterExamples();
 $("sampleTone").onchange = render;
 page(0);
 reset();
+
+// Recipient, evidence and verification objective for each topic.
+const inquiryRules = new Map();
+const house =
+  "Управляющая организация, ТСЖ или иной ответственный за содержание дома";
+const utility = "Исполнитель коммунальной услуги";
+const billing = "Организация, выставившая платёж";
+const internal = "Внутренняя проверка по материалам дела";
+function need(ids, recipient, what, why) {
+  for (const id of ids) inquiryRules.set(id, { recipient, what, why });
+}
+need(
+  [0],
+  house,
+  "Перечень работ по лифту, смета и расчёт доли помещения",
+  "Проверить основание и отсутствие повторной оплаты обслуживания.",
+);
+need(
+  [1],
+  utility,
+  "Акты замеров температуры воздуха с датой, временем, указанием комнаты и прибора, сведения о восстановлении отопления",
+  "Установить величину и продолжительность отклонения.",
+);
+need(
+  [2],
+  house,
+  "Акт осмотра кровли, дефектная ведомость и сведения об устранении течи",
+  "Установить источник протечки и сроки ремонта.",
+);
+need(
+  [3],
+  house,
+  "График уборки подъезда, журналы и акты выполнения работ",
+  "Сопоставить обязательную периодичность с фактическими датами уборки.",
+);
+need(
+  [4],
+  house,
+  "Журнал остановок и пусков лифта, заявки и акты ремонта",
+  "Определить причины и длительность простоя.",
+);
+need(
+  [5],
+  house,
+  "Заявки по освещению и акты осмотра светильников",
+  "Установить место неисправности и дату восстановления освещения.",
+);
+need(
+  [6],
+  house,
+  "Схема обслуживаемой территории, график и журнал уборки снега и наледи",
+  "Установить границы ответственности и сроки очистки.",
+);
+need(
+  [7],
+  house,
+  "Акт обследования подвала и сетей, сведения об осушении",
+  "Установить источник влаги и принятые меры.",
+);
+need(
+  [8],
+  house,
+  "Акт проверки вентиляционных каналов с результатами измерения тяги",
+  "Выявить причину нарушения воздухообмена.",
+);
+need(
+  [9, 65],
+  house,
+  "Акты обследования конструкций, заключение о состоянии и сведения об ограждении опасной зоны",
+  "Проверить характер повреждений и меры безопасности.",
+);
+need(
+  [10],
+  house,
+  "Журнал обследований и акты обработки общих помещений",
+  "Проверить сроки и повторность санитарной обработки.",
+);
+need(
+  [11, 12, 16],
+  utility,
+  "Журнал перерывов по услуге, причины, время отключения и восстановления, уведомления жителей",
+  "Сопоставить фактическую длительность перерывов с допустимой.",
+);
+need(
+  [13],
+  utility,
+  "Акты замеров температуры горячей воды в точке водоразбора, время и условия измерений",
+  "Проверить отклонения температуры воды и их продолжительность.",
+);
+need(
+  [14],
+  utility,
+  "Акты отбора проб и протоколы исследования воды с адресом и датой",
+  "Сопоставить показатели качества воды с нормативами.",
+);
+need(
+  [15],
+  house,
+  "Журнал аварийных заявок и акт прочистки с указанием участка сети",
+  "Определить место засора и сроки его устранения.",
+);
+need(
+  [17],
+  "Аварийная газовая служба",
+  "Карточка аварийного выезда и акт проверки оборудования",
+  "После устранения угрозы установить причину происшествия и принятые меры.",
+);
+need(
+  [18],
+  "Региональный оператор по обращению с ТКО",
+  "Маршрутный график и подтверждения фактического вывоза с площадки",
+  "Установить интервалы вывоза отходов.",
+);
+need(
+  [19, 22],
+  utility,
+  "Паспорт прибора, сведения о поверке, акты проверки и даты изменения способа расчёта",
+  "Проверить период исправности и основания расчёта без показаний.",
+);
+need(
+  [20],
+  utility,
+  "История передачи и приёма показаний, контрольные показания и начисления по месяцам",
+  "Выявить расхождения в объёме потребления.",
+);
+need(
+  [21, 64],
+  utility,
+  "Заявка на ввод прибора, акт ввода и сведения о состоянии пломб",
+  "Установить причину и дату опломбирования.",
+);
+need(
+  [23],
+  billing,
+  "Расчёт пеней по периодам с датами платежей, суммой долга и применённой ставкой",
+  "Проверить дни просрочки и размер пеней.",
+);
+need(
+  [24],
+  utility,
+  "Заявление об отсутствии, сведения о подтверждённом периоде и технической возможности установки прибора, решение по заявлению",
+  "Проверить применимость перерасчёта по конкретной услуге.",
+);
+need(
+  [25, 37, 52],
+  billing,
+  "Помесячная выписка по спорным строкам, исходные объёмы, цены, оплаты и корректировки",
+  "Сверить начисления с платежами и основанием расчёта.",
+);
+need(
+  [26],
+  house,
+  "Решение об утверждении размера платы, смета, договор управления и дата изменения цены",
+  "Проверить полномочия и дату начала применения новой платы.",
+);
+need(
+  [27],
+  billing,
+  "Расчёт распределения расходов между собственниками с указанием долей без лишних персональных данных",
+  "Сверить доли и начисленные суммы.",
+);
+need(
+  [28],
+  house,
+  "Основание управления, договор и даты передачи документации",
+  "Сопоставить период управления со сведениями реестра лицензий.",
+);
+need(
+  [29, 62],
+  "Инициатор собрания или хранитель документов",
+  "Уведомление о собрании, протокол, итоги голосования по спорному вопросу и расчёт кворума",
+  "Проверить порядок созыва, кворум и число голосов.",
+);
+need(
+  [30],
+  house,
+  "Годовой отчёт, перечень работ и подтверждающие акты",
+  "Сопоставить заявленные и выполненные работы.",
+);
+need(
+  [31],
+  "Региональный оператор или владелец специального счёта",
+  "Выписка по взносам, применённая площадь, ставка и дата возникновения обязанности",
+  "Проверить расчёт взноса и задолженность.",
+);
+need(
+  [32],
+  "Региональный оператор или заказчик капремонта",
+  "Выписка из региональной программы, краткосрочного плана и основания переноса работ",
+  "Установить срок ремонта конкретного элемента дома.",
+);
+need(
+  [33, 34, 35, 36],
+  "Поставщик сведений в ГИС ЖКХ",
+  "Идентификатор записи, содержание спорных полей, даты размещения и изменений, квитанции обработки",
+  "Сопоставить данные системы с первичным документом и сроком публикации.",
+);
+need(
+  [38],
+  house,
+  "Стоимость спорной работы в составе платы, акты нарушения и расчёт уменьшения платы",
+  "Проверить стоимость невыполненных работ и период снижения.",
+);
+need(
+  [39],
+  utility,
+  "Период нарушения качества, исходная плата и расчёт её изменения по каждой услуге",
+  "Проверить, как учтены отклонения качества или перерывы.",
+);
+need(
+  [40],
+  billing,
+  "Применённый тариф, реквизиты утвердившего акта, объём и формула расчёта",
+  "Проверить ставку и объём в спорном месяце.",
+);
+need(
+  [41, 45],
+  house,
+  "Расчёт КР на СОИ по видам ресурсов, решение о способе расчёта и разбивка строк квитанции",
+  "Проверить распределение расходов и исключить дублирование.",
+);
+need(
+  [42],
+  house,
+  "Годовой баланс ресурса, помесячные начисления и график учёта разницы",
+  "Сверить годовую корректировку с ранее начисленными суммами.",
+);
+need(
+  [43],
+  house,
+  "Акты ввода и проверки ОДПУ, ведомости показаний и периоды неисправности",
+  "Установить объём ресурса и применимость показаний.",
+);
+need(
+  [44],
+  house,
+  "Экспликация помещений, расчёт площадей и акт об утверждении норматива",
+  "Проверить состав площадей и выбранный норматив.",
+);
+need(
+  [46, 47, 48],
+  internal,
+  "Материалы о событии, ранее принятые решения и результаты их исполнения",
+  "Оценить компетенцию и основания для запрошенной меры.",
+);
+need(
+  [49],
+  "Заявитель, если материалов нет в деле",
+  "Имеющиеся акт повреждений, фотографии и расчёт расходов на восстановление",
+  "Сопоставить повреждения с происшествием и заявленной суммой.",
+);
+need(
+  [50, 51],
+  "Адресат первоначального обращения",
+  "Регистрационная карточка, содержание запроса, ответ и подтверждение отправки",
+  "Установить сроки, полноту ответа и доступность запрошенных документов.",
+);
+need(
+  [53],
+  billing,
+  "Разбивка задолженности до и после перехода права с выделением взносов на капремонт",
+  "Разграничить обязательства прежнего и нового собственников.",
+);
+need(
+  [54],
+  utility,
+  "Расчёт задолженности по услуге, предупреждение с подтверждением доставки и акт отключения",
+  "Проверить порог долга и соблюдение процедуры.",
+);
+need(
+  [55],
+  utility,
+  "Дата погашения долга, сведения об оплате расходов, способ и время подключения",
+  "Определить срок возобновления услуги.",
+);
+need(
+  [56, 63],
+  house,
+  "Акт осмотра места утечки с границами ответственности, временем заявки и описанием повреждений",
+  "Установить источник залива и принадлежность повреждённого участка.",
+);
+need(
+  [57],
+  utility,
+  "Уведомление о посещении, цель визита и акт допуска или отказа",
+  "Проверить основания доступа и согласование времени.",
+);
+need(
+  [58],
+  "Орган согласования перепланировки",
+  "Решение о согласовании, план до работ, проект и акт приёмки при наличии",
+  "Сопоставить согласованные изменения с фактическими.",
+);
+need(
+  [59, 60],
+  "Управляющая организация или администрация муниципалитета",
+  "Схема границ участка и сведения о владельце оборудования и обслуживающем лице",
+  "Определить ответственное лицо и границы участка.",
+);
+need(
+  [61],
+  house,
+  "Решение собрания и договор об использовании фасада, описание конструкции",
+  "Установить основание размещения и вид конструкции.",
+);
+need(
+  [66],
+  house,
+  "Состав оборудования, перечень работ по договору управления и основание отдельной платы",
+  "Разграничить обслуживание общего замка и индивидуальной трубки.",
+);
+let planKey, planTimer;
+function inquiryPlan(rows) {
+  const groups = new Map(),
+    unmatched = new Set();
+  function add(id, { recipient, what, why }) {
+    if (!groups.has(recipient)) groups.set(recipient, new Map());
+    const items = groups.get(recipient);
+    if (!items.has(what)) items.set(what, { topics: new Set(), why });
+    items.get(what).topics.add(data[id][0]);
+  }
+  for (const { id, text } of rows) {
+    if (id < 0) {
+      unmatched.add(text);
+      continue;
+    }
+    add(id, inquiryRules.get(id));
+    const s = normal(text);
+    if (
+      [1, 2, 3, 4, 11, 12, 13, 14, 15, 16].includes(id) &&
+      /заявк|диспетчер|не приех|не приш/.test(s)
+    )
+      add(id, {
+        recipient: house,
+        what: "Выписка из журнала обращений с номерами заявок, временем передачи исполнителю и результатами выезда",
+        why: "Сверить сообщения жителя с реакцией диспетчерской службы.",
+      });
+    if (id === 64)
+      add(id, {
+        recipient: utility,
+        what: "Документ об оплате опломбирования и основание повторной установки пломбы",
+        why: "Проверить, применимо ли исключение из правила о бесплатном опломбировании.",
+      });
+    if (id === 60) add(id, inquiryRules.get(29));
+    if (id === 59)
+      add(id, {
+        recipient: inquiryRules.get(id).recipient,
+        what: "Акт осмотра площадки, сведения об ограничении доступа и ремонте оборудования",
+        why: "Проверить меры по обеспечению безопасности детей.",
+      });
+  }
+  return { groups, unmatched };
+}
+function showPlan() {
+  const key = JSON.stringify([$("appeal").value, $("topic").value]);
+  if (planKey === key) {
+    updatePlan();
+    return;
+  }
+  planKey = key;
+  const rows = analyse();
+  if (+$("topic").value >= 0) rows.push({ id: +$("topic").value, text: "" });
+  const { groups, unmatched } = inquiryPlan(rows);
+  const box = $("needs");
+  box.replaceChildren();
+  if (!rows.length)
+    node(
+      "p",
+      "Вставьте обращение или выберите пример. Здесь появятся адресаты и перечень сведений для проверки.",
+      box,
+    );
+  if (unmatched.size) {
+    const more = node("details", "", box);
+    node("summary", "Сверьте с оригиналом · " + unmatched.size, more);
+    node(
+      "p",
+      "Для этих фрагментов не удалось подобрать сведения автоматически.",
+      more,
+    );
+    for (const text of unmatched) node("p", text, more);
+  }
+  for (const [recipient, items] of groups) {
+    const section = node("section", "", box);
+    node("h3", recipient, section);
+    for (const [what, { topics, why }] of items) {
+      const label = node("label", "", section);
+      const check = node("input", "", label);
+      check.type = "checkbox";
+      check.checked = true;
+      const body = node("span", "", label);
+      node("small", [...topics].join(" · "), body);
+      node("span", what, body);
+      node("em", why, body);
+    }
+  }
+  updatePlan();
+}
+function updatePlan() {
+  const selected = $("needs").querySelectorAll("input:checked").length;
+  $("picked").textContent =
+    selected + " из " + $("needs").querySelectorAll("input").length;
+  $("exportPlan").disabled = $("copyPlan").disabled = !selected;
+}
+function planText() {
+  const lines = [
+    "План сбора сведений по обращению",
+    "Проверьте полномочия, адресатов, спорный период и наличие документов в деле.",
+  ];
+  for (const section of $("needs").querySelectorAll("section")) {
+    const items = section.querySelectorAll("input:checked");
+    if (!items.length) continue;
+    lines.push("", section.querySelector("h3").textContent);
+    items.forEach((item, i) => {
+      const [topic, what, why] = item.nextElementSibling.children;
+      lines.push(
+        i +
+          1 +
+          ". " +
+          topic.textContent +
+          " — " +
+          what.textContent +
+          ". " +
+          why.textContent,
+      );
+    });
+  }
+  return lines.join("\n");
+}
+$("needs").onchange = updatePlan;
+$("exportPlan").onclick = () => {
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(
+    new Blob([planText()], { type: "text/plain;charset=utf-8" }),
+  );
+  link.download = "Запросы.txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+};
+$("copyPlan").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(planText());
+    $("copyPlan").textContent = "Скопировано";
+  } catch {
+    $("copyPlan").textContent = "Скачайте файл";
+  }
+  setTimeout(() => ($("copyPlan").textContent = "Копировать"), 2000);
+};
+function refreshPlan() {
+  clearTimeout(planTimer);
+  if (current !== 5) {
+    planKey = null;
+    return;
+  }
+  $("exportPlan").disabled = $("copyPlan").disabled = true;
+  planTimer = setTimeout(showPlan, 180);
+}
+$("appeal").addEventListener("input", refreshPlan);
+$("topic").addEventListener("change", refreshPlan);
 
 const asset = (file) => new URL("vendor/" + file, document.baseURI).href;
 const loaded = new Map();
@@ -2973,6 +3487,7 @@ $("files").onchange = async (e) => {
           throw Error("Суммарный лимит 100 000 знаков. Файл не добавлен.");
         $("appeal").value = next;
         $("appeal").oninput();
+        refreshPlan();
         notes.push(f.name + " · " + text.length + " знаков");
       } catch (err) {
         notes.push(f.name + " · Ошибка загрузки. " + err.message);

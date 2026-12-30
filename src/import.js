@@ -119,6 +119,7 @@ $("files").onchange = async (e) => {
           throw Error("Суммарный лимит 100 000 знаков. Файл не добавлен.");
         $("appeal").value = next;
         $("appeal").oninput();
+        refreshPlan();
         notes.push(f.name + " · " + text.length + " знаков");
       } catch (err) {
         notes.push(f.name + " · Ошибка загрузки. " + err.message);

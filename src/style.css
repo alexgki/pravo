@@ -575,3 +575,32 @@ footer {
     display: none;
   }
 }
+
+/* Inspector workspace */
+header{background:linear-gradient(112deg,#102943,#10394b)}
+nav{gap:10px}
+nav strong{margin-right:4px}
+nav button{font-weight:500}
+#requestsNav{border:1px solid #639498;border-radius:10px;padding:8px 14px;color:#c1fff1}
+#requestsNav.active,#requestsNav:hover{background:#a2f1e0;color:#113e43}
+#formPage article{border-radius:16px;box-shadow:0 6px 22px #19355109}
+#formPage textarea:focus{outline:2px solid #128578;outline-offset:1px}
+#formPage.planning :is(#result,#tabs,.controls){display:none}
+#picked{border-radius:18px;background:#dff7f0;color:#07695e;font-weight:600;font-size:13px;padding:4px 12px}
+#needs{height:clamp(240px,calc(100dvh - 416px),620px);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;scrollbar-width:thin}
+#needs h3{margin:0;padding:9px 12px;font-size:14px;color:#174663;border-radius:9px;background:#ebf3fa}
+#needs label{display:flex;align-items:flex-start;gap:12px;padding:13px 10px;margin:0;cursor:pointer;border-bottom:1px solid #e4ecf1;font-weight:normal}
+#needs label:hover{background:#f5fbfb}
+#needs input{flex:none;width:18px;height:18px;margin:1px 0;accent-color:#07756b}
+#needs small,#needs em{display:block;font:normal 13px/1.45 Arial;color:#09685f;margin-bottom:4px}
+#needs em{color:#53677f;margin:4px 0 0}
+#needs input:not(:checked)+span{text-decoration:line-through;color:#66798f}
+#needs details{background:#fff5da;padding:10px;margin:0 0 12px;border-radius:9px}
+#plan button:disabled{opacity:.55;cursor:default}
+#returnEditor{justify-content:center}
+@media(max-width:850px){
+ nav #guide{grid-column:span 1;font-size:12px}
+ #requestsNav{justify-self:start}
+ #formPage.planning #appeal{min-height:100px;height:120px}
+ #needs{height:45dvh}
+}

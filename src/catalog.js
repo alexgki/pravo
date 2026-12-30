@@ -212,6 +212,7 @@ function page(i) {
     "Судебная практика",
     "Шаблоны ответов",
     "Разъяснения",
+    "Запросы",
   ][i];
   $("sub").textContent = [
     "Рабочее место инспектора · Разбор обращений по вопросам ЖКХ",
@@ -219,11 +220,20 @@ function page(i) {
     "Выборка актов Верховного и Конституционного судов РФ",
     "Выберите тему для просмотра текста",
     "Нормы закона и разъяснения Пленума Верховного суда РФ",
+    "План сбора сведений по доводам обращения",
   ][i];
-  $("formPage").hidden = !!i;
-  $("library").hidden = !i;
+  const planning = i === 5;
+  $("formPage").hidden = !!i && !planning;
+  $("formPage").classList.toggle("planning", planning);
+  $("plan").hidden = $("returnEditor").hidden = !planning;
+  $("library").hidden = !i || planning;
+  if (planning) {
+    view(false);
+    showPlan();
+  }
+
   $("query").value = "";
-  render();
+  if (!planning) render();
   scrollTo(0, 0);
 }
 document

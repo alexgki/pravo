@@ -72,9 +72,11 @@ function choose(i) {
   for (const id of ["deadline", "progress", "basis", "links", "evidence"])
     $(id).replaceChildren();
   $("samples").close();
-  page(0);
+  const planning=current===5;
   $("appeal").value = data[i]?.[2] || "";
   $("topic").value = -1;
+  planKey=null;
+  page(planning?5:0);
   reset();
   $("appeal").focus();
 }

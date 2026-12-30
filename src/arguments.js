@@ -136,6 +136,14 @@ function analyse() {
         continue;
       if (!s) continue;
       let ids = data.flatMap((d, i) => (d[3](s) ? [i] : []));
+      if (
+        !ids.length &&
+        [1, 2, 3, 4, 11, 12, 13, 14, 15, 16].includes(last) &&
+        /^(?:я )?(?:звонил[аи]?|обращал[аи]сь|позвонил[аи]?|оставил[аи]?|подал[аи]?).{0,30}(?:диспетчер|заявк)/.test(
+          s,
+        )
+      )
+        ids.push(last);
       if (ids.includes(64)) ids = ids.filter((i) => i !== 21);
       if (
         last === 21 &&
@@ -209,7 +217,9 @@ function analyse() {
       for (const id of ids) if (id < 19) subjects.add(id);
       // A shared request for inspection may concern several problems in this paragraph.
       if (subjects.size > 1 && !ids.some((i) => i < 19)) {
-        const shared = ids.filter((i) => i >= requestStart && i <= requestStart + 2);
+        const shared = ids.filter(
+          (i) => i >= requestStart && i <= requestStart + 2,
+        );
         for (const id of shared) {
           for (const context of subjects) rows.push({ text, id, context });
           ids = ids.filter((i) => i !== id);
