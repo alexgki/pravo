@@ -110,7 +110,7 @@ function composeLetter(ids, formal, fields = {}, details = []) {
       sections.push("По вопросу " + matters[id] + ".");
     if (id !== 67 || !formal) norms.add(formal ? legalText(id) : data[id][4]);
     sections.push(formal ? official[id] : data[id][5]);
-    if (id === 67) sections.push(...documentAnalysis(fields.passages, formal));
+
     if (point && !points.has(point)) {
       points.add(point);
       const quote = courtExcerpt(point);
@@ -122,14 +122,26 @@ function composeLetter(ids, formal, fields = {}, details = []) {
             quote.slice(0, -1) +
             "».\n\n" +
             (point === 12 || formal ? "" : "Что это означает\n") +
-            courtMeaning[point],
+            (formal && point === 12
+              ? "Расходы на техническое обслуживание и текущий ремонт лифта учитываются в составе платы за содержание жилого помещения."
+              : courtMeaning[point]),
         );
     }
+    if (formal) sections.push(applicationFor(id));
+    if (id === 67) sections.push(...documentAnalysis(fields.passages, formal));
     for (const rule of relevantRules(id, fields.passages)) {
+      if (
+        formal &&
+        id === 0 &&
+        !(fields.passages?.get(0) || []).some((t) =>
+          /отдельн|дважды|повторн|двойн|строк/.test(normal(t)),
+        )
+      )
+        continue;
       if (included.has(rule)) continue;
       included.add(rule);
       if (rule.ref !== data[id][4]) norms.add(rule.ref);
-      sections.push(formal ? rule.legal : rule.plain);
+      sections.push(formal ? (formalEvidence[id] ?? rule.legal) : rule.plain);
     }
     const judgment = judicialAnalysis(id, fields.passages, formal);
     if (judgment && !included.has(judgment.label)) {
@@ -151,10 +163,12 @@ function composeLetter(ids, formal, fields = {}, details = []) {
     decision ||
     ids
       .map((id) =>
-        id === 28 && temporaryOnly ? temporaryResult : conclusions[data[id][0]],
+        id === 28 && temporaryOnly
+          ? temporaryResult
+          : (formal && formalResults[id]) || conclusions[data[id][0]],
       )
       .filter(Boolean)
-      .join(" ") ||
+      .join(formal ? "\n\n" : " ") ||
     action ||
     facts;
   if (result && (ids.length || decision)) {

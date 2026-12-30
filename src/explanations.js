@@ -59,6 +59,6 @@ for(const [i,d] of data.entries()){
  const note=explanationsByTopic[d[0]];
  if(note){
   d[5]+="\n\n"+note;
-  official[i]+="\n\n"+note;
+
  }
 }

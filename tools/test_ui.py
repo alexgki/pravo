@@ -19,19 +19,20 @@ with sync_playwright() as pw:
     page.click('#record .primary')
     page.click('#make')
     text=page.input_value('#draft')
-    positions=[text.index(x) for x in ['Жилищная инспекция','О плате','Уважаемый Иван Иванович!','03.03.2026 за № 101','Изучен договор','В пункте 12','«Наниматели','В плату за содержание жилого помещения входят','Правовые основания','Направлено уведомление','Порядок обжалования','Оснований','Начальник отдела']]
+    positions=[text.index(x) for x in ['Жилищная инспекция','О плате','Уважаемый Иван Иванович!','03.03.2026 за № 101','Изучен договор','В пункте 12','«Наниматели','Расходы на техническое обслуживание','Правовые основания','Направлено уведомление','Порядок обжалования','Оснований','Начальник отдела']]
     assert positions==sorted(positions)
     for draft in (text,page.evaluate("reply(data[0],false)")):
         assert "Применительно к поставленному вопросу" not in draft
         assert "Количество поездок" not in draft
         assert "техническое обслуживание и текущий ремонт лифта" in draft
-        assert "пользуется он лифтом или нет" in draft
-    assert 'В силу закона' in text and 'текущий ремонт' in text and 'первом этаже' in text
+    assert "пользуется он лифтом или нет" in page.evaluate("reply(data[0],false)")
+    assert "Если Вы живёте" not in text and "в силу прямого указания закона" in text
+    assert 'В силу части 1 статьи 39' in text and 'текущий ремонт' in text and 'первом этаже' in text
     assert page.evaluate("""()=>data.every((d,i)=>[false,true].every(style=>{
         const text=reply(d,style);
         const point=courtPoint(i);
-        if(point && (!courtExcerpt(point)||!text.includes('«'+courtExcerpt(point).slice(0,-1)+'».')||!text.includes(courtMeaning[point])))return false;
-        return !!conclusions[d[0]] && text.endsWith(conclusions[d[0]].slice(1)) && explanationsByTopic[d[0]] && text.includes(explanationsByTopic[d[0]]) && !text.toLowerCase().includes("само по себе")
+        if(point && (!courtExcerpt(point)||!text.includes('«'+courtExcerpt(point).slice(0,-1)+'».')||!(style && point===12 || text.includes(courtMeaning[point]))))return false;
+        return !!conclusions[d[0]] && text.endsWith(((style && formalResults[i]) || conclusions[d[0]]).slice(1)) && explanationsByTopic[d[0]] && text.includes(style?applicationFor(i):explanationsByTopic[d[0]]) && !text.toLowerCase().includes("само по себе")
     }))""")
     page.click('#clearBtn')
     page.click('nav button:nth-of-type(4)')
@@ -130,7 +131,9 @@ with sync_playwright() as pw:
       return both.split('АКПИ14-1289').length===2 &&
         both.split(relevantRules(3)[0].legal).length===2 &&
         !composeLetter([28],false,{passages:new Map([[28,['Смена УК по решению собрания']]])}).includes('31 Обзора') &&
-        [true,false].every(formal=>composeLetter([0],formal).includes(formal?relevantRules(0)[0].legal:relevantRules(0)[0].plain))
+        !composeLetter([0],true).includes("отдельной строкой") &&
+        composeLetter([0],true,{passages:new Map([[0,['лифт отдельной строкой']]])}).includes(relevantRules(0)[0].legal) &&
+        composeLetter([0],false).includes(relevantRules(0)[0].plain)
     }""")
     assert not errors,errors
     print('Reasoning OK')
