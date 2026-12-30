@@ -605,10 +605,60 @@ nav button{font-weight:500}
  #formPage.planning #appeal{min-height:100px;height:120px}
  #needs{height:45dvh}
 }
+
+/* Document workspace */
+body{background:#f4f4f9;color:#242743;font-family:Inter,"Segoe UI",Arial,sans-serif}
+header{background:linear-gradient(165deg,#262644,#181932);color:#fff}
+nav strong{display:flex;align-items:center;font-size:19px;letter-spacing:.3px}
+nav strong i{display:grid;place-items:center;width:34px;height:34px;margin-right:10px;background:#b9b3ff;border-radius:10px;color:#252242}
+nav strong span{color:#c1baff}
+nav button,nav #guide,nav #requestsNav{justify-self:stretch;border:0;border-radius:10px;color:#e0e0f3;font-size:14px;padding:13px 12px;line-height:1.35;gap:12px}
+nav svg{flex-shrink:0}
+nav button.active,nav button:hover,nav #requestsNav:hover,nav #requestsNav.active{background:#484671;color:white;box-shadow:inset 3px 0 #beb7ff}
+nav #requestsNav{order:1}
+nav .refLabel{order:2}
+nav button:not(:first-of-type):not(#requestsNav){order:3}
+nav small{display:block;color:#a6a7c7;font-size:10px;text-transform:uppercase;letter-spacing:1.65px;margin:26px 12px 8px}
+.city{opacity:.42;margin-top:auto;overflow:hidden}
+.city svg{display:block;width:130%}
+.hero{padding:27px 0 21px}
+h1{letter-spacing:-.7px;font-size:29px}
+#formPage article,article{border-color:#e0e0eb;box-shadow:0 4px 18px #37335606;border-radius:16px}
+#formPage article>.row:first-child b{display:flex;align-items:center;gap:9px;letter-spacing:-.3px;font-size:17px}
+#formPage article>.row:first-child b:before{content:"";width:4px;height:19px;border-radius:4px;background:#7568da}
+#formPage #result>.row:first-child b:before{background:#c4843b}
+#formPage textarea,select,input{border-color:#dbdce8;outline-color:#6756cd}
+#formPage #appeal{background:#f9f9fc}
+#formPage #draft{font:17px/1.53 Georgia,serif;padding:20px;background:#fffefa;color:#27263b}
+#formPage textarea:focus{outline-color:#7463d8}
+.primary,#tabs [aria-pressed=true],.tools button:hover,#filters .active{background:#5747bd;color:white}
+.primary:hover{background:#423596}
+.link,a{color:#5142ad}
+.tools button,#tabs button,#filters button{background:#f0effb;color:#453f81}
+#needs h3,#picked,#total{background:#eeecfc;color:#484087}
+#needs input{accent-color:#5747bd}
+#formPage .row{flex-wrap:wrap}
+footer{text-align:center}
+@media(min-width:1051px){
+ header{position:fixed;inset:0 auto 0 0;width:222px;display:flex;flex-direction:column;overflow:auto}
+ nav{width:auto;margin:0;padding:26px 14px;flex-direction:column;align-items:stretch;justify-content:flex-start;flex-wrap:nowrap;gap:5px}
+ nav strong{margin:0 10px 12px}
+ main{width:auto;margin:0 2.4vw 0 calc(222px + 2.4vw)}
+ #formPage{grid-template-columns:minmax(0,44fr) minmax(0,56fr)}
+ #formPage textarea:is(#draft,#appeal){height:clamp(240px,calc(100dvh - 380px),730px)}
+}
+@media(max-width:1050px){
+ nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;padding:10px 0}
+ nav small,.city,nav button svg{display:none}
+ nav strong{grid-column:1/-1;margin:0 0 5px}
+ nav button,nav #guide,nav #requestsNav{font-size:12px;justify-content:center;text-align:center;padding:7px 2px;max-width:none}
+ .hero{padding:14px 0}
+ h1{font-size:23px}
+}
+@media print{main{margin:0;width:100%}}
 </style>
-<header><nav><strong>▥ ЖКХ<span>.ПРАВО</span></strong><button class="active">Конструктор ответа</button><button>Правовая база</button><button>Практика</button><button>Шаблоны</button><button id="guide">Разъяснения законодателя и правоприменителя</button><button id="requestsNav">Запросы</button></nav></header>
-<main><div class="hero"><h1 id="heading"></h1><div class="muted" id="sub"></div>
-<svg viewBox="0 0 410 136" fill="#dfebf6" stroke="#90adc8" stroke-width="1.2"><defs><pattern id="win" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M4 4h6v8H4z" fill="#fff"/></pattern></defs><circle cx="288" cy="80" r="67" fill="#cfedea" stroke="none"/><g id="houses"></g><path d="M0 135H410M35 64h38m257-28h41M100 30h43"/><g fill="#94d5ca"><circle cx="65" cy="111" r="14"/><circle cx="180" cy="105" r="19"/><circle cx="356" cy="110" r="16"/></g><path d="M65 110v25m115-32v32m176-25v25"/></svg></div>
+<header><nav aria-label="Основная навигация"><strong><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21h20M4 21V8l8-5 8 5v13M9 10v2m6-2v2m-6 4v2m6-2v2"/></svg></i> ЖКХ<span>.ПРАВО</span></strong><small>Рабочее место</small><button class="active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H4v16h16V10M10 14l1-4 8-8 3 3-8 8z"/></svg>Конструктор ответа</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Правовая база</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-6 10 6H2M5 12v6m5-6v6m4-6v6m5-6v6M2 21h20"/></svg>Практика</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Шаблоны</button><button id="guide" title="Разъяснения законодателя и правоприменителя"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/></svg>Разъяснения</button><button id="requestsNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H4v16h16V5h-5M9 3h6v4H9zM8 12l1 1 2-2m2 1h3m-8 5h8"/></svg>Запросы</button><small class="refLabel">Справочники</small></nav><div class="city"><svg viewBox="0 0 410 136" fill="#dfebf6" stroke="#90adc8" stroke-width="1.2"><defs><pattern id="win" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M4 4h6v8H4z" fill="#fff"/></pattern></defs><circle cx="288" cy="80" r="67" fill="#cfedea" stroke="none"/><g id="houses"></g><path d="M0 135H410M35 64h38m257-28h41M100 30h43"/><g fill="#94d5ca"><circle cx="65" cy="111" r="14"/><circle cx="180" cy="105" r="19"/><circle cx="356" cy="110" r="16"/></g><path d="M65 110v25m115-32v32m176-25v25"/></svg></div></header>
+<main><div class="hero"><h1 id="heading"></h1><div class="muted" id="sub"></div></div>
 <section id="formPage" class="grid">
 <div id="tabs"><button id="incoming">Обращение</button><button id="outgoing">Ответ</button></div>
 <article id="inputPanel">
@@ -1334,6 +1384,18 @@ function analyse() {
         )
       )
         ids.push(last);
+      if (
+        last === 67 &&
+        /акт.{0,6}сверк|счет.{0,5}фактур/.test(s) &&
+        !ids.includes(67)
+      )
+        ids.push(67);
+      if (ids.includes(67)) {
+        if (/акт.{0,6}сверк/.test(s)) ids = ids.filter((i) => i !== 25);
+        ids = ids.filter((i) => ![41, 43, 50, 52].includes(i));
+        if (/обязать (ук|управляющ)/.test(s) && !/предписани/.test(s))
+          ids = ids.filter((i) => i !== 47);
+      }
       if (ids.includes(64)) ids = ids.filter((i) => i !== 21);
       if (
         last === 21 &&
@@ -1747,6 +1809,18 @@ const cases = [
     "Сопоставьте перечень работ, договор управления и основание отдельной платы.",
     "Для оценки отдельного начисления нужно установить состав оплачиваемых работ и основание их выполнения.",
     "Если сумма относится к индивидуальной услуге, например обслуживанию квартирной трубки, запросите условия её подключения и сведения о согласованной цене.",
+  ],
+  [
+    "Платёжные документы и показания ОДПУ",
+    "Обязана ли управляющая организация указывать показания общедомового прибора учёта и суммарные объёмы потребления в платёжных документах и счетах-фактурах?",
+    /^(?=.*(?:платежн.{0,6}документ|квитанц|счет.{0,5}фактур|акт.{0,6}оказанных услуг|счет.{0,6}на оплату))(?=.*(?:одпу|общедомов|коллективн|суммарн.{0,8}объем|кр на сои|исходн.{0,8}данн)).+/,
+    "Правила № 491, п. 29(4) · Правила № 354, п. 69, подп. «е» · Правила № 416, п. 34",
+    "Чтобы определить, какие сведения должны быть в документе, важно установить, за что выставлена плата. Для коммунальных услуг и для содержания общего имущества действуют разные требования.",
+    "При рассмотрении данного вопроса необходимо разграничивать требования к содержанию платёжного документа и порядок предоставления сведений, на основании которых определён размер платы.",
+    "В соответствии с пунктом 29(4) Правил содержания общего имущества в многоквартирном доме, утверждённых постановлением Правительства Российской Федерации от 13.08.2006 № 491, размер платы за коммунальные ресурсы, потребляемые при использовании и содержании общего имущества, отражается в платёжном документе отдельной строкой по каждому виду ресурса, если законодательством Российской Федерации не установлено иное.",
+    "Уточните назначение документа, вид платы, способ управления домом, получателя и дату поступления запроса.",
+    "Обязанность предоставить сведения по запросу не заменяет обязанности включить в платёжный документ предусмотренные для него сведения. Соблюдение каждого из этих требований оценивается отдельно.",
+    "Для проверки необходимо сопоставить содержание документа с видом начисления, а при наличии запроса собственника — также с содержанием и датой направления ответа.",
   ],
 ];
 for (const [title, example, test, ref, plain, formal, note, check] of cases) {
@@ -2483,6 +2557,131 @@ cases.forEach(([title, , , ref, , , , check, result, detail], index) => {
   explain([casesStart + index], ref, evidence, evidence);
 });
 
+// Genitive phrases describe the question without treating allegations as findings.
+const matters = [
+  "оплаты содержания и ремонта лифта",
+  "качества отопления",
+  "устранения протечки кровли",
+  "периодичности уборки подъезда",
+  "устранения неисправности лифта",
+  "освещения подъезда",
+  "уборки снега и наледи",
+  "устранения сырости в подвале",
+  "работы вентиляции",
+  "состояния фасада",
+  "санитарной обработки общих помещений",
+  "перерывов в холодном водоснабжении",
+  "перерывов в горячем водоснабжении",
+  "температуры горячей воды",
+  "качества воды",
+  "устранения засора канализации",
+  "перерывов в электроснабжении",
+  "сообщения о возможной утечке газа",
+  "периодичности вывоза отходов",
+  "поверки прибора учёта",
+  "расчёта платы при отсутствии показаний",
+  "ввода прибора учёта в эксплуатацию",
+  "неисправности водосчётчика",
+  "начисления пеней",
+  "перерасчёта за период временного отсутствия",
+  "учёта платежей",
+  "изменения платы за содержание жилья",
+  "распределения расходов между собственниками",
+  "смены управляющей организации",
+  "оформления решений общего собрания",
+  "отчётности управляющей организации",
+  "уплаты взносов на капитальный ремонт",
+  "сроков капитального ремонта",
+  "размещения сведений в ГИС ЖКХ",
+  "размещения платёжных документов в ГИС ЖКХ",
+  "достоверности сведений в ГИС ЖКХ",
+  "сроков размещения сведений в ГИС ЖКХ",
+  "перерасчёта платы",
+  "снижения платы за содержание жилья",
+  "перерасчёта платы за коммунальные услуги",
+  "проверки объёма потребления и тарифа",
+  "оплаты коммунальных ресурсов на содержание общего имущества",
+  "годовой корректировки платы за коммунальные ресурсы на содержание общего имущества",
+  "учёта показаний общедомового прибора",
+  "применения норматива и расчётной площади",
+  "возможного повторного начисления платы",
+  "проведения проверки",
+  "выдачи предписания",
+  "привлечения к административной ответственности",
+  "возмещения ущерба",
+  "предоставления документов",
+  "рассмотрения ранее направленного обращения",
+  "предоставления расчёта платы",
+  "задолженности прежнего собственника",
+  "ограничения коммунальной услуги за задолженность",
+  "возобновления услуги после оплаты",
+  "ремонта стояка",
+  "доступа в жилое помещение",
+  "согласования перепланировки",
+  "состояния детской площадки",
+  "установки шлагбаума",
+  "размещения рекламы на фасаде",
+  "обжалования решения общего собрания",
+  "составления акта о заливе квартиры",
+  "платы за опломбирование прибора учёта",
+  "состояния балконной плиты",
+  "оплаты обслуживания домофона",
+  "отражения в платёжных документах показаний коллективного (общедомового) прибора учёта и сведений об объёмах потребления коммунальных ресурсов",
+];
+function formalOpening(ids, registration, fields) {
+  const topics = ids.map((id) => matters[id]);
+  const issues =
+    topics.length > 3
+      ? "поставленных в обращении вопросов"
+      : new Intl.ListFormat("ru").format(topics);
+  const reference = registration ? " (регистрация " + registration + ")" : "";
+  const voice =
+    !fields.agency || /инспекци/i.test(fields.agency)
+      ? "Инспекция сообщает"
+      : "сообщаем";
+  const demand =
+    ids.length === 1 &&
+    ids[0] === 67 &&
+    fields.passages
+      ?.get(67)
+      ?.some((t) => /обязать|об обязании/.test(normal(t)));
+  const opening = demand
+    ? "В отношении требования об обязании управляющей организации указывать в платёжных документах показания коллективного (общедомового) прибора учёта и суммарные объёмы потребления коммунальных ресурсов"
+    : ids.length === 1
+      ? "По вопросу " + issues
+      : "В отношении " + (issues || "Вашего обращения");
+  return opening + reference + " " + voice + " следующее.";
+}
+function documentAnalysis(passages, formal) {
+  const text = normal((passages?.get(67) || [data[67][2]]).join(" "));
+  const paragraphs = [
+    formal
+      ? "Приказом Минстроя России от 26.01.2018 № 43/пр утверждена примерная форма платёжного документа. При оценке соблюдения обязательных требований учитывается содержание документа, в том числе наличие сведений, предусмотренных для соответствующего вида платы."
+      : "Форма квитанции, утверждённая Минстроем России, является примерной. При этом обязательные сведения в ней должны быть указаны.",
+    formal
+      ? "Вместе с тем подпунктом «е» пункта 69 Правил предоставления коммунальных услуг, утверждённых постановлением Правительства Российской Федерации от 06.05.2011 № 354, предусмотрено указание в платёжном документе за коммунальные услуги, в частности, показаний коллективного прибора учёта при его наличии и суммарного объёма соответствующей услуги, предоставленной во всех жилых и нежилых помещениях дома."
+      : "Если Вам предъявлена плата за коммунальные услуги, пункт 69 Правил № 354 предусматривает указание показаний общедомового счётчика при его наличии и общего объёма услуги во всех жилых и нежилых помещениях дома.",
+    formal
+      ? "Пунктом 34 Правил осуществления деятельности по управлению многоквартирными домами, утверждённых постановлением Правительства Российской Федерации от 15.05.2013 № 416, также предусмотрено предоставление собственникам и пользователям помещений письменной информации за запрашиваемые периоды. Управляющая организация, товарищество или кооператив обязаны предоставить её не позднее трёх рабочих дней со дня поступления запроса."
+      : "Вы можете письменно запросить сведения за интересующие Вас месяцы в управляющей организации, ТСЖ или кооперативе. Срок предоставления этой информации по пункту 34 Правил № 416 составляет не более трёх рабочих дней со дня поступления запроса.",
+    "К таким сведениям относятся помесячные объёмы ресурсов по показаниям общедомовых приборов учёта при их наличии, суммарное потребление в жилых и нежилых помещениях, объёмы, рассчитанные по нормативам, и объёмы ресурсов, израсходованных на содержание общего имущества.",
+  ];
+  if (
+    /счет.{0,5}фактур|акт.{0,6}оказанных услуг|счет.{0,6}на оплату|акт.{0,5}сверк/.test(
+      text,
+    )
+  )
+    paragraphs.push(
+      "Из приведённых положений не следует, что все исходные данные для расчёта должны ежемесячно воспроизводиться в каждом счёте-фактуре или акте оказанных услуг. Необходимо установить, какой документ фактически используется в качестве платёжного и какие обязанности предусмотрены договором.",
+      "В пределах жилищного надзора Инспекция оценивает соблюдение обязательных требований. Если спор касается исключительно согласованного сторонами порядка оформления расчётов, стороны вправе урегулировать его по соглашению либо обратиться в суд.",
+    );
+  if (/акт.{0,6}сверк/.test(text))
+    paragraphs.push(
+      "Вопрос о составлении акта сверки взаиморасчётов разрешается с учётом условий договора. При отсутствии соответствующего обязательного требования жилищного законодательства оснований для понуждения сторон к подписанию такого акта в порядке жилищного надзора не имеется.",
+    );
+  return paragraphs;
+}
+
 function courtPoint(id) {
   return (
     data[id][8] ||
@@ -2560,20 +2759,12 @@ function composeLetter(ids, formal, fields = {}, details = []) {
   const registration = [date, reg && "за № " + reg.replace(/^№\s*/, "")]
     .filter(Boolean)
     .join(" ");
-  if (formal || registration)
+  if (formal) sections.push(formalOpening(ids, registration, fields));
+  else if (registration)
     sections.push(
-      (formal ? "По существу Вашего обращения" : "Отвечаем на ваше обращение") +
-        (registration
-          ? ", зарегистрированного " + registration + (formal ? "," : "")
-          : "") +
-        (formal ? " сообщаем следующее." : "."),
+      "Отвечаем на ваше обращение, зарегистрированное " + registration + ".",
     );
-  if (facts)
-    sections.push(
-      (formal ? "Установленные обстоятельства" : "Что удалось установить") +
-        "\n" +
-        facts,
-    );
+  if (facts) sections.push(formal ? facts : "Что удалось установить\n" + facts);
   const management = (fields.passages?.get(28) || []).map(normal);
   const temporary = management.some(municipalAppointment);
   const temporaryOnly =
@@ -2599,8 +2790,11 @@ function composeLetter(ids, formal, fields = {}, details = []) {
       }
     }
     const point = courtPoint(id);
-    norms.add(formal ? legalText(id) : data[id][4]);
+    if (formal && ids.length > 3)
+      sections.push("По вопросу " + matters[id] + ".");
+    if (id !== 67 || !formal) norms.add(formal ? legalText(id) : data[id][4]);
     sections.push(formal ? official[id] : data[id][5]);
+    if (id === 67) sections.push(...documentAnalysis(fields.passages, formal));
     if (point && !points.has(point)) {
       points.add(point);
       const quote = courtExcerpt(point);
@@ -2611,11 +2805,7 @@ function composeLetter(ids, formal, fields = {}, details = []) {
             " постановления Пленума Верховного Суда Российской Федерации от 27.06.2017 № 22 разъяснено следующее.\n\n«" +
             quote.slice(0, -1) +
             "».\n\n" +
-            (point === 12
-              ? ""
-              : formal
-                ? "Применительно к поставленному вопросу\n"
-                : "Что это означает\n") +
+            (point === 12 || formal ? "" : "Что это означает\n") +
             courtMeaning[point],
         );
     }
@@ -2651,8 +2841,15 @@ function composeLetter(ids, formal, fields = {}, details = []) {
       .join(" ") ||
     action ||
     facts;
-  if (result)
-    sections.push((formal ? "Итог по обращению" : "Итог") + "\n" + result);
+  if (result && (ids.length || decision)) {
+    if (!formal) sections.push("Итог\n" + result);
+    else if (decision) sections.push(decision);
+    else if (/^[А-ЯЁ]{2}|^Вы[ ,]|^Ваш/.test(result)) sections.push(result);
+    else
+      sections.push(
+        "Таким образом, " + result[0].toLowerCase() + result.slice(1),
+      );
+  }
   if (signer) sections.push(signer);
   return sections.join("\n\n");
 }
@@ -2701,6 +2898,12 @@ function references(i) {
       d.title.includes(" N " + number + " ")
     )
       link("ПП РФ № " + number, d.url, box);
+    if (
+      i === 67 &&
+      d.title.startsWith("Постановление Правительства") &&
+      / N (354|416) /.test(d.title)
+    )
+      link("ПП РФ № " + d.title.match(/ N (354|416) /)[1], d.url, box);
     if (point && d.title.includes("27.06.2017 N 22 "))
       link("Пленум ВС № 22 · п. " + point, d.url, box);
     if (data[i][4].includes("ЖК РФ") && d.title.startsWith("ЖК РФ ·"))
@@ -2870,11 +3073,11 @@ function page(i) {
     "Правовая база",
     "Судебная практика",
     "Шаблоны ответов",
-    "Разъяснения",
+    "Разъяснения законодателя и правоприменителя",
     "Запросы",
   ][i];
   $("sub").textContent = [
-    "Рабочее место инспектора · Разбор обращений по вопросам ЖКХ",
+    "Внесите текст обращения и выберите стиль письма",
     "Федеральная подборка и указатель статей ЖК РФ",
     "Выборка актов Верховного и Конституционного судов РФ",
     "Выберите тему для просмотра текста",
@@ -3219,6 +3422,12 @@ need(
   "Разграничить обслуживание общего замка и индивидуальной трубки.",
 );
 let planKey, planTimer;
+need(
+  [67],
+  house,
+  "Образцы спорных платёжных документов, условия договора о расчётах, сведения по ОДПУ и суммарным объёмам, запрос собственника и ответ при наличии",
+  "Разграничить обязательные реквизиты документа и сведения, выдаваемые по запросу.",
+);
 function inquiryPlan(rows) {
   const groups = new Map(),
     unmatched = new Set();

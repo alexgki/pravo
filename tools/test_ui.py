@@ -19,7 +19,7 @@ with sync_playwright() as pw:
     page.click('#record .primary')
     page.click('#make')
     text=page.input_value('#draft')
-    positions=[text.index(x) for x in ['Жилищная инспекция','О плате','Уважаемый Иван Иванович!','03.03.2026 за № 101','Изучен договор','В пункте 12','«Наниматели','В плату за содержание жилого помещения входят','Правовые основания','Направлено уведомление','Порядок обжалования','Итог по обращению','Оснований','Начальник отдела']]
+    positions=[text.index(x) for x in ['Жилищная инспекция','О плате','Уважаемый Иван Иванович!','03.03.2026 за № 101','Изучен договор','В пункте 12','«Наниматели','В плату за содержание жилого помещения входят','Правовые основания','Направлено уведомление','Порядок обжалования','Оснований','Начальник отдела']]
     assert positions==sorted(positions)
     for draft in (text,page.evaluate("reply(data[0],false)")):
         assert "Применительно к поставленному вопросу" not in draft
@@ -31,7 +31,7 @@ with sync_playwright() as pw:
         const text=reply(d,style);
         const point=courtPoint(i);
         if(point && (!courtExcerpt(point)||!text.includes('«'+courtExcerpt(point).slice(0,-1)+'».')||!text.includes(courtMeaning[point])))return false;
-        return !!conclusions[d[0]] && text.endsWith(conclusions[d[0]]) && explanationsByTopic[d[0]] && text.includes(explanationsByTopic[d[0]]) && !text.toLowerCase().includes("само по себе")
+        return !!conclusions[d[0]] && text.endsWith(conclusions[d[0]].slice(1)) && explanationsByTopic[d[0]] && text.includes(explanationsByTopic[d[0]]) && !text.toLowerCase().includes("само по себе")
     }))""")
     page.click('#clearBtn')
     page.click('nav button:nth-of-type(4)')
@@ -94,7 +94,7 @@ with sync_playwright() as pw:
     page.click('#make')
     draft=page.input_value('#draft')
     assert all(x in draft for x in ('209-ФЗ','354','491','29(1)')) and 'undefined' not in draft
-    assert page.evaluate('official.length===data.length && data.length===67')
+    assert page.evaluate('official.length===data.length && data.length===68')
     assert not errors,errors
     print('New directions OK')
 
@@ -183,3 +183,17 @@ with sync_playwright() as pw:
     assert page.is_disabled('#exportPlan')
     assert not errors,errors
     print('Inquiries OK')
+    page.click('#returnEditor')
+    page.set_viewport_size(dict(width=1366,height=768))
+    page.select_option('#tone',index=1)
+    page.fill('#appeal','Прошу обязать управляющую организацию указывать показания ОДПУ в платёжных документах и счетах-фактурах. Обязательно ли подписывать акт сверки?')
+    page.click('#make')
+    draft=page.input_value('#draft')
+    assert all(x in draft for x in ('В отношении требования','29(4)','пункта 69','Пунктом 34','трёх рабочих дней','43/пр','акта сверки','Таким образом,')),draft
+    assert '01-26-МКД' not in draft and 'само по себе' not in draft.lower()
+    page.fill('#appeal','Должны ли быть показания ОДПУ в квитанции?')
+    page.click('#make')
+    assert 'счёте-фактуре' not in page.input_value('#draft')
+    assert page.evaluate('matters.length===data.length')
+    assert not errors,errors
+    print('Formal letters OK')

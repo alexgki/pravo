@@ -75,20 +75,12 @@ function composeLetter(ids, formal, fields = {}, details = []) {
   const registration = [date, reg && "за № " + reg.replace(/^№\s*/, "")]
     .filter(Boolean)
     .join(" ");
-  if (formal || registration)
+  if (formal) sections.push(formalOpening(ids, registration, fields));
+  else if (registration)
     sections.push(
-      (formal ? "По существу Вашего обращения" : "Отвечаем на ваше обращение") +
-        (registration
-          ? ", зарегистрированного " + registration + (formal ? "," : "")
-          : "") +
-        (formal ? " сообщаем следующее." : "."),
+      "Отвечаем на ваше обращение, зарегистрированное " + registration + ".",
     );
-  if (facts)
-    sections.push(
-      (formal ? "Установленные обстоятельства" : "Что удалось установить") +
-        "\n" +
-        facts,
-    );
+  if (facts) sections.push(formal ? facts : "Что удалось установить\n" + facts);
   const management = (fields.passages?.get(28) || []).map(normal);
   const temporary = management.some(municipalAppointment);
   const temporaryOnly =
@@ -114,8 +106,11 @@ function composeLetter(ids, formal, fields = {}, details = []) {
       }
     }
     const point = courtPoint(id);
-    norms.add(formal ? legalText(id) : data[id][4]);
+    if (formal && ids.length > 3)
+      sections.push("По вопросу " + matters[id] + ".");
+    if (id !== 67 || !formal) norms.add(formal ? legalText(id) : data[id][4]);
     sections.push(formal ? official[id] : data[id][5]);
+    if (id === 67) sections.push(...documentAnalysis(fields.passages, formal));
     if (point && !points.has(point)) {
       points.add(point);
       const quote = courtExcerpt(point);
@@ -126,11 +121,7 @@ function composeLetter(ids, formal, fields = {}, details = []) {
             " постановления Пленума Верховного Суда Российской Федерации от 27.06.2017 № 22 разъяснено следующее.\n\n«" +
             quote.slice(0, -1) +
             "».\n\n" +
-            (point === 12
-              ? ""
-              : formal
-                ? "Применительно к поставленному вопросу\n"
-                : "Что это означает\n") +
+            (point === 12 || formal ? "" : "Что это означает\n") +
             courtMeaning[point],
         );
     }
@@ -166,8 +157,15 @@ function composeLetter(ids, formal, fields = {}, details = []) {
       .join(" ") ||
     action ||
     facts;
-  if (result)
-    sections.push((formal ? "Итог по обращению" : "Итог") + "\n" + result);
+  if (result && (ids.length || decision)) {
+    if (!formal) sections.push("Итог\n" + result);
+    else if (decision) sections.push(decision);
+    else if (/^[А-ЯЁ]{2}|^Вы[ ,]|^Ваш/.test(result)) sections.push(result);
+    else
+      sections.push(
+        "Таким образом, " + result[0].toLowerCase() + result.slice(1),
+      );
+  }
   if (signer) sections.push(signer);
   return sections.join("\n\n");
 }

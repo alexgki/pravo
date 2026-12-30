@@ -144,6 +144,18 @@ function analyse() {
         )
       )
         ids.push(last);
+      if (
+        last === 67 &&
+        /акт.{0,6}сверк|счет.{0,5}фактур/.test(s) &&
+        !ids.includes(67)
+      )
+        ids.push(67);
+      if (ids.includes(67)) {
+        if (/акт.{0,6}сверк/.test(s)) ids = ids.filter((i) => i !== 25);
+        ids = ids.filter((i) => ![41, 43, 50, 52].includes(i));
+        if (/обязать (ук|управляющ)/.test(s) && !/предписани/.test(s))
+          ids = ids.filter((i) => i !== 47);
+      }
       if (ids.includes(64)) ids = ids.filter((i) => i !== 21);
       if (
         last === 21 &&
