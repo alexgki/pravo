@@ -14,9 +14,7 @@ function link(text, url, parent) {
   a.target = "_blank";
   a.rel = "noreferrer";
 }
-function references(i) {
-  const box = $("links");
-
+function references(i, box = $("links")) {
   for (const [key, n] of [
     ["248-ФЗ", 358750],
     ["59-ФЗ", 59999],
@@ -90,11 +88,17 @@ const caseNames = {
   "305-ЭС24-351": "Обоснование расчётного способа учёта ресурса",
   "309-ЭС23-23873": "Временная управляющая организация и реестр лицензий",
 };
-let scope = 0;
+let scope = 4;
 function showGuidance(q, list) {
   const bar = $("filters");
   bar.replaceChildren();
-  ["Все материалы", "Нормы ЖК РФ", "Пленум ВС РФ", "Обзоры ВС РФ"].forEach(
+  const directory = node("button", "Перечень вопросов", bar);
+  directory.setAttribute("aria-pressed", scope === 4);
+  directory.onclick = () => {
+    scope = 4;
+    render();
+  };
+  ["Все источники", "Нормы ЖК РФ", "Пленум ВС РФ", "Обзоры ВС РФ"].forEach(
     (name, i) => {
       const button = node("button", name, bar);
       button.setAttribute("aria-pressed", i === scope);
@@ -104,6 +108,7 @@ function showGuidance(q, list) {
       };
     },
   );
+  if (scope === 4) return questionList(q, list);
   for (const [kind, items] of [guidance, practice].entries()) {
     if (scope && scope !== kind + 1) continue;
     for (const [num, name] of items) {
@@ -208,6 +213,11 @@ function render() {
         " · Текстовая выборка. Формулы, таблицы и приложения могут отсутствовать. Сверяйте редакцию и силу акта на дату события по официальной публикации.");
 }
 function page(i) {
+  if (i === 4 && current !== 4) {
+    scope = 4;
+    guideMatched = false;
+    guideGroup = 0;
+  }
   current = i;
   document
     .querySelectorAll("nav button")
@@ -225,7 +235,7 @@ function page(i) {
     "Федеральная подборка и указатель статей ЖК РФ",
     "Выборка актов Верховного и Конституционного судов РФ",
     "Выберите тему для просмотра текста",
-    "Нормы закона и разъяснения Пленума Верховного суда РФ",
+    "Вопросы по ЖКХ, правовые основания и судебная практика",
     "План сбора сведений по доводам обращения",
   ][i];
   const planning = i === 5;

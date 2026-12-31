@@ -63,10 +63,26 @@ with sync_playwright() as pw:
     assert not errors,errors
     print('OK')
     page.click('#guide')
+    assert page.locator('.guideMenu button').count()==68
+    assert page.evaluate('document.body.scrollWidth')<=360
+    assert page.evaluate("""()=>[...document.querySelectorAll('.guideMenu button')].every((b,i)=>{
+        b.click();
+        const reader=document.querySelector('.guideReader');
+        return reader.querySelector('h2').textContent===guideTopics[i][0] &&
+          reader.innerText.includes(applicationFor(i)) && reader.querySelector('a') && !reader.innerText.includes('undefined')
+    })""")
+    page.fill('#query','лифт первом')
+    page.wait_for_function("document.querySelectorAll('.guideMenu button').length===1")
+    assert 'первом этаже' in page.inner_text('.guideReader')
+    page.get_by_role('button',name='Сбросить').click()
+    page.select_option('#filters select','7')
+    assert page.locator('.guideMenu button').count()==4
+    page.get_by_role('button',name='Сбросить').click()
+    page.click('#filters button:nth-child(2)')
     assert page.locator('#list details').count()==30
     page.click('#filters button:last-child')
     assert page.locator('#list details').count()==9
-    page.click('#filters button:nth-child(3)')
+    page.click('#filters button:nth-child(4)')
     assert page.locator('#list details').count()==13
     assert page.evaluate('document.body.scrollWidth')<=360
     page.click('nav button:first-of-type')
@@ -200,3 +216,12 @@ with sync_playwright() as pw:
     assert page.evaluate('matters.length===data.length')
     assert not errors,errors
     print('Formal letters OK')
+    original=page.input_value('#draft')
+    page.click('#guide')
+    page.get_by_role('button',name='По обращению · 1',exact=True).click()
+    assert page.locator('.guideMenu button').count()==1
+    assert 'ОДПУ' in page.inner_text('.guideReader h2')
+    page.click('nav button:first-of-type')
+    assert original==page.input_value('#draft')
+    assert not errors,errors
+    print('Question filters OK')
