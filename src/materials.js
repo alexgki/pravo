@@ -2,7 +2,7 @@
 const materialEntries = [];
 let materialVersion = 0;
 function resetMaterials() {
-  draftMaterials=[];
+  draftMaterials = [];
   syncMaterialExport();
   materialVersion++;
   materialEntries.length = 0;
@@ -19,8 +19,16 @@ function materialCount() {
       ? " · " + count + "/" + materialEntries.length
       : "");
 }
+function discardSuggestion(entry) {
+  if (entry.suggestion && entry.suggestion === entry.statement.value)
+    entry.statement.value = "";
+  entry.suggestion = null;
+}
 function revokeMaterials() {
-  for (const entry of materialEntries) entry.confirm.checked = false;
+  for (const entry of materialEntries) {
+    entry.confirm.checked = false;
+    discardSuggestion(entry);
+  }
   materialCount();
 }
 function reviewedStatements() {
@@ -51,6 +59,8 @@ function addMaterial(text = "", name = "") {
   const topic = field("Довод обращения", "select", "");
   const hint = node("p", "", card);
   hint.className = "muted";
+  const comparison = node("div", "", card);
+  comparison.className = "comparison";
   const statement = field("Формулировка для ответа", "textarea", "");
   statement.placeholder =
     "Укажите источник, дату и подтверждённое обстоятельство полным предложением";
@@ -80,6 +90,7 @@ function addMaterial(text = "", name = "") {
       : "Выберите довод или уточните тему в данных проверки.";
     materialCount();
   }
+  let comparisonTimer;
   entry.options = () => {
     const selected = topic.value;
     const ids = new Set(
@@ -93,9 +104,23 @@ function addMaterial(text = "", name = "") {
     if (selected && ids.has(+selected)) topic.value = selected;
     else if (ids.size === 1) topic.selectedIndex = 1;
     else confirm.checked = false;
+    compareMaterial(entry, comparison, topic, !selected);
     refresh();
   };
   card.oninput = (e) => {
+    if (e.target === body || e.target === topic || e.target === source)
+      discardSuggestion(entry);
+    if (e.target === body || e.target === topic) {
+      clearTimeout(comparisonTimer);
+      comparison.replaceChildren();
+      if (e.target === topic) compareMaterial(entry, comparison, topic, false);
+      else
+        comparisonTimer = setTimeout(() => {
+          if (!card.isConnected) return;
+          compareMaterial(entry, comparison, topic, !confirm.checked);
+          refresh();
+        }, 200);
+    }
     if (e.target !== confirm) confirm.checked = false;
     else {
       entry.appeal = $("appeal").value;
@@ -161,9 +186,13 @@ $("materialFiles").onchange = async (e) => {
 };
 
 // A previously generated draft may still contain a statement that was withdrawn.
-let draftMaterials=[];
-function syncMaterialExport(){
- const outdated=draftMaterials.some(text=>!reviewedStatements().includes(text));
- for(const id of ["copy","word","save","print"])$(id).disabled=outdated;
- if(outdated)$("basis").textContent="Подтверждение сведений изменилось. Сформируйте ответ заново перед выгрузкой.";
+let draftMaterials = [];
+function syncMaterialExport() {
+  const outdated = draftMaterials.some(
+    (text) => !reviewedStatements().includes(text),
+  );
+  for (const id of ["copy", "word", "save", "print"]) $(id).disabled = outdated;
+  if (outdated)
+    $("basis").textContent =
+      "Подтверждение сведений изменилось. Сформируйте ответ заново перед выгрузкой.";
 }

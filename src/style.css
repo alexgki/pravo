@@ -689,3 +689,8 @@ footer{text-align:center}
 #materials summary{color:#463c90;cursor:pointer}
 #materialStatus{white-space:pre-line;overflow-wrap:anywhere}
 #materials label{margin:12px 0}
+#materials .comparison section,#materials .comparison details{background:white;border:1px solid #dedcec;border-radius:10px;padding:12px;margin:10px 0}
+#materials .comparison .divergence{background:#fff5e0;border-color:#efcf94;color:#744308}
+#materials .comparison p{margin:5px 0 9px;white-space:pre-line}
+#materials .comparison .matchNote{font-size:14px;color:#4f44a1}
+#materials .comparison{overflow-wrap:anywhere}

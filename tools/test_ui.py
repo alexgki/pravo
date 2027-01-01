@@ -258,3 +258,34 @@ with sync_playwright() as pw:
     assert page.locator('#materialList details').count()==0
     assert not errors,errors
     print('Materials OK')
+
+    page.fill('#appeal','В квартире холодно. Температура воздуха в комнате 15 °C. В подъезде не убирают.')
+    page.click('#materialButton')
+    page.set_input_files('#materialFiles',dict(name='private.txt',mimeType='text/plain',buffer='Внутренняя запись 12345. Температура воздуха в комнате 20,5 °С.'.encode()))
+    page.wait_for_selector('.comparison .divergence')
+    assert page.input_value('#materialList select')=='1'
+    page.click('.comparison section button')
+    suggestion=page.locator('#materialList textarea').last.input_value()
+    assert '15 °C' in suggestion and '20,5 °C' in suggestion
+    assert suggestion not in generate_after_material()
+    page.click('#materialButton')
+    page.check('#materialList input[type=checkbox]')
+    assert suggestion in generate_after_material()
+    page.click('#materialButton')
+    page.locator('#materialList textarea').first.fill('В комнате температура воздуха 15,0 градусов.')
+    page.wait_for_selector('.comparison section')
+    assert page.locator('.comparison .divergence').count()==0
+    assert not page.locator('#materialList textarea').last.input_value()
+    assert not page.is_checked('#materialList input[type=checkbox]')
+    assert page.evaluate("""()=>{
+      const values=(text,id)=>[...extractIndicators(evidenceUnits(text,[id]),id,comparisonIndicators.find(c=>c.ids.includes(id))).keys()];
+      return values('Температура горячей воды 42 °C',1).length===0 &&
+        values('Температура воздуха по нормативу не менее 18 °C',1).length===0 &&
+        values('Уборка подъезда не выполнена',3)[0]==='не выполнена' &&
+        values('Лифт работает',4)[0]==='работает' &&
+        values('С крыши течёт вода. Выявлена протечка кровли',2)[0]==='выявлена' &&
+        values('Площадь квартиры 56,3 м²',44)[0]==='56,3 м²' &&
+        values('Начислено за лифт 250 руб.',0)[0]==='250 руб.'
+    }""")
+    assert not errors,errors
+    print('Comparison OK')
