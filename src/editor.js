@@ -48,11 +48,14 @@ function reset() {
 }
 function choose(i) {
   if (
-    (dirty || ($("appeal").value && $("progress").textContent)) &&
+    (dirty ||
+      materialEntries.length ||
+      ($("appeal").value && $("progress").textContent)) &&
     !confirm("Очистить карточку и загруженный текст?")
   )
     return;
   dirty = false;
+  resetMaterials();
   view(false);
   $("facts").value = "";
   $("topic").value = -1;
@@ -72,11 +75,11 @@ function choose(i) {
   for (const id of ["deadline", "progress", "basis", "links", "evidence"])
     $(id).replaceChildren();
   $("samples").close();
-  const planning=current===5;
+  const planning = current === 5;
   $("appeal").value = data[i]?.[2] || "";
   $("topic").value = -1;
-  planKey=null;
-  page(planning?5:0);
+  planKey = null;
+  page(planning ? 5 : 0);
   reset();
   $("appeal").focus();
 }

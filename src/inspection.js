@@ -40,6 +40,14 @@ function normal(s) {
   return s
     .toLowerCase()
     .replaceAll("ё", "е")
+    .replace(/[а-яa-z]+/g, (word) =>
+      /[а-я]/.test(word)
+        ? word.replace(
+            /[abcehkmoptxy]/g,
+            (c) => "авсенкмортху"["abcehkmoptxy".indexOf(c)],
+          )
+        : word,
+    )
     .replace(/[^а-я0-9]+/g, " ")
     .trim();
 }
@@ -99,6 +107,9 @@ function generate() {
       "reg",
     ].map((id) => [id, $(id).value.trim()]),
   );
+  fields.facts = [fields.facts, ...new Set(reviewedStatements())]
+    .filter(Boolean)
+    .join("\n\n");
   fields.date = date?.toLocaleDateString("ru-RU", { timeZone: "UTC" });
 
   const selected = +$("topic").value;
@@ -180,6 +191,8 @@ function generate() {
     ? composeLetter([...used], formal, fields, [...explanations])
     : "";
   $("draft").scrollTop = 0;
+  draftMaterials=reviewedStatements();
+  syncMaterialExport();
   dirty = false;
   $("error").textContent = "";
   view(true);

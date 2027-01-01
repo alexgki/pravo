@@ -682,6 +682,14 @@ footer{text-align:center}
  .guideMenu button{padding:8px}
  .guideReader{border:0;height:auto;padding:2px;overflow:visible}
 }
+#materials{width:min(710px,95vw);max-height:88dvh}
+#materials .reviewCheck{display:flex;align-items:center;gap:10px;font-size:14px}
+#materials input[type=checkbox]{width:18px;height:18px;flex-shrink:0;accent-color:#5747bd}
+#materials textarea{min-height:100px;height:118px;margin:6px 0}
+#materials details{padding:14px;background:#f8f8fc;overflow-wrap:anywhere}
+#materials summary{color:#463c90;cursor:pointer}
+#materialStatus{white-space:pre-line;overflow-wrap:anywhere}
+#materials label{margin:12px 0}
 </style>
 <header><nav aria-label="Основная навигация"><strong><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21h20M4 21V8l8-5 8 5v13M9 10v2m6-2v2m-6 4v2m6-2v2"/></svg></i> ЖКХ<span>.ПРАВО</span></strong><small>Рабочее место</small><button class="active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H4v16h16V10M10 14l1-4 8-8 3 3-8 8z"/></svg>Конструктор ответа</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Правовая база</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-6 10 6H2M5 12v6m5-6v6m4-6v6m5-6v6M2 21h20"/></svg>Практика</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Шаблоны</button><button id="guide" title="Разъяснения законодателя и правоприменителя"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/></svg>Разъяснения</button><button id="requestsNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H4v16h16V5h-5M9 3h6v4H9zM8 12l1 1 2-2m2 1h3m-8 5h8"/></svg>Запросы</button><small class="refLabel">Справочники</small></nav><div class="city"><svg viewBox="0 0 410 136" fill="#dfebf6" stroke="#90adc8" stroke-width="1.2"><defs><pattern id="win" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M4 4h6v8H4z" fill="#fff"/></pattern></defs><circle cx="288" cy="80" r="67" fill="#cfedea" stroke="none"/><g id="houses"></g><path d="M0 135H410M35 64h38m257-28h41M100 30h43"/><g fill="#94d5ca"><circle cx="65" cy="111" r="14"/><circle cx="180" cy="105" r="19"/><circle cx="356" cy="110" r="16"/></g><path d="M65 110v25m115-32v32m176-25v25"/></svg></div></header>
 <main><div class="hero"><h1 id="heading"></h1><div class="muted" id="sub"></div></div>
@@ -689,7 +697,7 @@ footer{text-align:center}
 <div id="tabs"><button id="incoming">Обращение</button><button id="outgoing">Ответ</button></div>
 <article id="inputPanel">
 <div class="row"><b>Обращение гражданина</b><button class="link" id="clearBtn">Очистить</button></div>
-<div class="tools"><button data-open="uploadBox">＋ Файлы</button><button data-open="samples">Примеры</button><button data-open="record">Данные проверки</button></div>
+<div class="tools"><button data-open="uploadBox">＋ Файлы</button><button data-open="samples">Примеры</button><button data-open="record">Данные проверки</button><button id="materialButton">Материалы проверки</button></div>
 <textarea id="appeal" maxlength="100000" aria-label="Текст обращения" placeholder="Вставьте обращение жителя или выберите пример…"></textarea>
 <div class="row"><small>Удалите ФИО, адрес и другие личные данные</small><small id="count"></small></div>
 <div id="danger" role="alert" hidden>При запахе газа немедленно выйдите из помещения. Не трогайте выключатели. Позвоните 104 или 112 из безопасного места.</div>
@@ -703,7 +711,17 @@ footer{text-align:center}
 </article><article id="result"><div class="row"><b>Проект ответа</b><button class="link" data-open="sources">Основания и проверка</button></div>
 <textarea id="draft" aria-label="Проект ответа" placeholder="Здесь появится единый ответ. Его можно отредактировать перед выгрузкой."></textarea>
 <div id="basis" role="status" class="muted"></div>
-<div class="row"><button class="link" id="copy">Копировать</button><button class="link" id="word">Word ↓</button><button class="link" id="print">Печать / PDF</button><button class="link" id="save">Скачать .txt ↓</button></div></article><dialog id="uploadBox" aria-label="Файлы обращения"><div class="row"><b>Файлы обращения</b><button class="link" onclick="this.closest('dialog').close()">Закрыть ×</button></div><div class="upload"><label for="files">Загрузить обращения</label><input id="files" type="file" multiple accept=".txt,.docx,.pdf,.png,.jpg,.jpeg"><small>PDF, DOCX, TXT, JPG, PNG · до 20 МБ каждый. Текст добавится ниже. Обработка на устройстве.</small><label><input type="checkbox" id="forceScan"> Распознать все страницы PDF как сканы</label><div id="progress" role="status"></div></div>
+<div class="row"><button class="link" id="copy">Копировать</button><button class="link" id="word">Word ↓</button><button class="link" id="print">Печать / PDF</button><button class="link" id="save">Скачать .txt ↓</button></div></article><dialog id="materials" aria-label="Материалы проверки">
+<div class="row"><b>Материалы проверки</b><button class="link" onclick="this.closest('dialog').close()">Готово ×</button></div>
+<p>Добавьте обезличенный документ и выберите довод. В проект включаются только отмеченные формулировки. При изменении обращения их нужно подтвердить заново.</p>
+<small>Материалы хранятся до очистки карточки или перезагрузки. После изменений сформируйте ответ повторно.</small>
+<label>Документы организации · TXT, DOCX, PDF, PNG, JPG<input id="materialFiles" type="file" multiple accept=".txt,.docx,.pdf,.png,.jpg,.jpeg"></label>
+<label class="reviewCheck"><input id="materialOcr" type="checkbox">Распознавать сканы всех страниц PDF</label>
+<p id="materialStatus" role="status"></p>
+<button class="link" id="manualMaterial">＋ Добавить вручную</button>
+<div id="materialList"></div>
+</dialog>
+<dialog id="uploadBox" aria-label="Файлы обращения"><div class="row"><b>Файлы обращения</b><button class="link" onclick="this.closest('dialog').close()">Закрыть ×</button></div><div class="upload"><label for="files">Загрузить обращения</label><input id="files" type="file" multiple accept=".txt,.docx,.pdf,.png,.jpg,.jpeg"><small>PDF, DOCX, TXT, JPG, PNG · до 20 МБ каждый. Текст добавится ниже. Обработка на устройстве.</small><label><input type="checkbox" id="forceScan"> Распознать все страницы PDF как сканы</label><div id="progress" role="status"></div></div>
 </dialog><dialog id="samples" aria-label="Примеры обращений"><div class="row"><b>Примеры обращений</b><button class="link" onclick="this.closest('dialog').close()">Закрыть ×</button></div><div class="row"><h2>Темы обращений</h2><b id="total"></b></div><input id="find" type="search" aria-label="Найти тему" placeholder="Например, счётчик"><select id="group" aria-label="Направление"></select><small>Выбор примера заменит текущее обращение</small><div id="examples"></div></dialog><dialog id="record" aria-label="Данные для ответа"><div class="row"><b>Данные для ответа</b><button class="link" onclick="this.closest('dialog').close()">Закрыть ×</button></div><details><summary>Реквизиты письма и подпись</summary>
 <label for="agency">Наименование органа</label><input id="agency">
 <label for="subject">Заголовок письма</label><input id="subject" placeholder="О рассмотрении обращения">
@@ -811,7 +829,7 @@ const extra = [
     1,
     "Снег и наледь",
     "Во дворе не убирают снег.",
-    "снег|налед|гололед",
+    "снег|налед|гололед|сосульк",
     "290, п. 24",
     "Сообщите, на каком участке опасно проходить. За зимнюю уборку территории дома отвечает обслуживающая организация в пределах закреплённого участка.",
     "Проверьте границы участка и график уборки.",
@@ -1050,7 +1068,7 @@ const extra = [
     6,
     "Сроки капитального ремонта",
     "Когда будет капитальный ремонт дома?",
-    "когда.*кап.*ремонт|срок.*кап.*ремонт|очеред.*капремонт",
+    "(?:когда|срок)(?!.*(?:взнос|платить)).*кап.*ремонт|очеред.*капремонт",
     "ст. 166, 168",
     "Найдите дом в региональной программе капитального ремонта. Для крыши, фасада и инженерных сетей сроки могут различаться. Ближайшие работы уточните в краткосрочном плане региона.",
     "Проверьте программу и актуальный план по виду работ.",
@@ -1914,11 +1932,14 @@ function reset() {
 }
 function choose(i) {
   if (
-    (dirty || ($("appeal").value && $("progress").textContent)) &&
+    (dirty ||
+      materialEntries.length ||
+      ($("appeal").value && $("progress").textContent)) &&
     !confirm("Очистить карточку и загруженный текст?")
   )
     return;
   dirty = false;
+  resetMaterials();
   view(false);
   $("facts").value = "";
   $("topic").value = -1;
@@ -1938,11 +1959,11 @@ function choose(i) {
   for (const id of ["deadline", "progress", "basis", "links", "evidence"])
     $(id).replaceChildren();
   $("samples").close();
-  const planning=current===5;
+  const planning = current === 5;
   $("appeal").value = data[i]?.[2] || "";
   $("topic").value = -1;
-  planKey=null;
-  page(planning?5:0);
+  planKey = null;
+  page(planning ? 5 : 0);
   reset();
   $("appeal").focus();
 }
@@ -2015,6 +2036,14 @@ function normal(s) {
   return s
     .toLowerCase()
     .replaceAll("ё", "е")
+    .replace(/[а-яa-z]+/g, (word) =>
+      /[а-я]/.test(word)
+        ? word.replace(
+            /[abcehkmoptxy]/g,
+            (c) => "авсенкмортху"["abcehkmoptxy".indexOf(c)],
+          )
+        : word,
+    )
     .replace(/[^а-я0-9]+/g, " ")
     .trim();
 }
@@ -2074,6 +2103,9 @@ function generate() {
       "reg",
     ].map((id) => [id, $(id).value.trim()]),
   );
+  fields.facts = [fields.facts, ...new Set(reviewedStatements())]
+    .filter(Boolean)
+    .join("\n\n");
   fields.date = date?.toLocaleDateString("ru-RU", { timeZone: "UTC" });
 
   const selected = +$("topic").value;
@@ -2155,6 +2187,8 @@ function generate() {
     ? composeLetter([...used], formal, fields, [...explanations])
     : "";
   $("draft").scrollTop = 0;
+  draftMaterials=reviewedStatements();
+  syncMaterialExport();
   dirty = false;
   $("error").textContent = "";
   view(true);
@@ -4210,7 +4244,11 @@ async function scan(image) {
   });
   return (await worker.recognize(image)).data.text.trim();
 }
-async function extract(file) {
+async function extract(
+  file,
+  status = $("progress"),
+  force = $("forceScan").checked,
+) {
   if (file.size > 20 * 1024 * 1024) throw Error("Размер файла превышает 20 МБ");
   const ext = file.name.split(".").pop().toLowerCase();
   if (ext === "txt") {
@@ -4249,14 +4287,14 @@ async function extract(file) {
     if (documentPdf.numPages > 30)
       throw Error("Разделите PDF на части до 30 страниц");
     for (let n = 1; n <= documentPdf.numPages; n++) {
-      $("progress").textContent =
+      status.textContent =
         "PDF · страница " + n + " из " + documentPdf.numPages;
       const page = await documentPdf.getPage(n);
       let text = (await page.getTextContent()).items
         .map((x) => (x.str || "") + (x.hasEOL ? "\n" : " "))
         .join("")
         .trim();
-      if (text.replace(/[^а-яё]/gi, "").length < 12 || $("forceScan").checked) {
+      if (text.replace(/[^а-яё]/gi, "").length < 12 || force) {
         const c = document.createElement("canvas"),
           v = page.getViewport({ scale: 1 });
         const viewport = page.getViewport({
@@ -4281,7 +4319,7 @@ $("files").onchange = async (e) => {
   if (!files.length) return;
   const notes = [];
   const controls = document.querySelectorAll(
-    "#files,#forceScan,#make,#clearBtn,.example,#appeal",
+    "#files,#materialFiles,#forceScan,#make,#clearBtn,.example,#appeal",
   );
   controls.forEach((c) => (c.disabled = true));
   try {
@@ -4295,6 +4333,7 @@ $("files").onchange = async (e) => {
           throw Error("Суммарный лимит 100 000 знаков. Файл не добавлен.");
         $("appeal").value = next;
         $("appeal").oninput();
+        revokeMaterials();
         refreshPlan();
         notes.push(f.name + " · " + text.length + " знаков");
       } catch (err) {
@@ -4355,5 +4394,175 @@ $("word").onclick = async () => {
     $("basis").textContent = "Ошибка экспорта. " + e.message;
   }
 };
+
+// Documents stay in this tab. The only exportable content is a reviewed statement.
+const materialEntries = [];
+let materialVersion = 0;
+function resetMaterials() {
+  draftMaterials=[];
+  syncMaterialExport();
+  materialVersion++;
+  materialEntries.length = 0;
+  $("materialList").replaceChildren();
+  $("materialStatus").textContent = "";
+  materialCount();
+}
+function materialCount() {
+  syncMaterialExport();
+  const count = materialEntries.filter((entry) => entry.confirm.checked).length;
+  $("materialButton").textContent =
+    "Материалы проверки" +
+    (materialEntries.length
+      ? " · " + count + "/" + materialEntries.length
+      : "");
+}
+function revokeMaterials() {
+  for (const entry of materialEntries) entry.confirm.checked = false;
+  materialCount();
+}
+function reviewedStatements() {
+  return materialEntries
+    .filter(
+      (entry) =>
+        entry.confirm.checked &&
+        entry.appeal === $("appeal").value &&
+        entry.topic === $("topic").value,
+    )
+    .map((entry) => entry.statement.value.trim())
+    .filter(Boolean);
+}
+function addMaterial(text = "", name = "") {
+  const card = node("details", "", $("materialList"));
+  card.open = true;
+  const title = node("summary", "", card);
+  function field(label, tag, value) {
+    const wrapper = node("label", label, card);
+    const el = node(tag, "", wrapper);
+    el.value = value;
+    return el;
+  }
+  const source = field("Документ и реквизиты", "input", name);
+  source.placeholder = "Например, акт замеров от 10 февраля";
+  const body = field("Текст документа или выдержка", "textarea", text);
+  body.placeholder = "Вставьте обезличенный текст. В письмо он не переносится.";
+  const topic = field("Довод обращения", "select", "");
+  const hint = node("p", "", card);
+  hint.className = "muted";
+  const statement = field("Формулировка для ответа", "textarea", "");
+  statement.placeholder =
+    "Укажите источник, дату и подтверждённое обстоятельство полным предложением";
+  const label = node("label", "", card);
+  label.className = "reviewCheck";
+  const confirm = node("input", "", label);
+  confirm.type = "checkbox";
+  node("span", "Сверено с документом. Включить формулировку в ответ", label);
+  const remove = node("button", "Удалить материал", card);
+  remove.className = "link";
+  const entry = { card, source, body, statement, confirm };
+  materialEntries.push(entry);
+  function refresh() {
+    title.textContent =
+      (source.value.trim() || "Новый материал") +
+      (confirm.checked ? " · подтверждено" : " · на проверке");
+    confirm.disabled = !(
+      source.value.trim() &&
+      body.value.trim() &&
+      statement.value.trim() &&
+      topic.value &&
+      $("appeal").value.trim()
+    );
+    const rule = topic.value && inquiryRules.get(+topic.value);
+    hint.textContent = rule
+      ? "Проверить — " + rule.what + ". " + rule.why
+      : "Выберите довод или уточните тему в данных проверки.";
+    materialCount();
+  }
+  entry.options = () => {
+    const selected = topic.value;
+    const ids = new Set(
+      analyse()
+        .map((r) => r.id)
+        .filter((i) => i >= 0),
+    );
+    if (+$("topic").value >= 0) ids.add(+$("topic").value);
+    topic.replaceChildren(new Option("Выберите вопрос", ""));
+    for (const id of ids) topic.add(new Option(data[id][0], id));
+    if (selected && ids.has(+selected)) topic.value = selected;
+    else if (ids.size === 1) topic.selectedIndex = 1;
+    else confirm.checked = false;
+    refresh();
+  };
+  card.oninput = (e) => {
+    if (e.target !== confirm) confirm.checked = false;
+    else {
+      entry.appeal = $("appeal").value;
+      entry.topic = $("topic").value;
+    }
+    refresh();
+    stale();
+  };
+  remove.onclick = () => {
+    if (
+      (source.value || body.value || statement.value) &&
+      !window.confirm("Удалить материал и его формулировку?")
+    )
+      return;
+    materialEntries.splice(materialEntries.indexOf(entry), 1);
+    card.remove();
+    materialCount();
+    stale();
+  };
+  entry.options();
+  card.scrollIntoView({ block: "nearest" });
+}
+$("materialButton").onclick = () => {
+  materialEntries.forEach((entry) => entry.options());
+  $("materials").showModal();
+};
+$("manualMaterial").onclick = () => addMaterial();
+$("appeal").addEventListener("input", revokeMaterials);
+$("topic").addEventListener("change", revokeMaterials);
+$("materialFiles").onchange = async (e) => {
+  const version = materialVersion;
+  const files = Array.from(e.target.files);
+  e.target.value = "";
+  const controls = [$("materialFiles"), $("files"), $("materialOcr")];
+  controls.forEach((c) => (c.disabled = true));
+  const status = $("materialStatus"),
+    notes = [];
+  try {
+    for (const file of files) {
+      if (version !== materialVersion) break;
+      status.textContent = "Распознавание · " + file.name;
+      try {
+        const text = (
+          await extract(file, status, $("materialOcr").checked)
+        ).trim();
+        if (version !== materialVersion) break;
+        if (!text || text.length > 100000)
+          throw Error("Требуется читаемый текст до 100 000 знаков");
+        addMaterial(text, file.name);
+        notes.push(file.name + " · " + text.length + " знаков");
+      } catch (error) {
+        notes.push(file.name + " · " + error.message);
+      }
+    }
+  } finally {
+    controls.forEach((c) => (c.disabled = false));
+    if (worker) {
+      worker.terminate();
+      worker = null;
+    }
+    status.textContent = version === materialVersion ? notes.join("\n") : "";
+  }
+};
+
+// A previously generated draft may still contain a statement that was withdrawn.
+let draftMaterials=[];
+function syncMaterialExport(){
+ const outdated=draftMaterials.some(text=>!reviewedStatements().includes(text));
+ for(const id of ["copy","word","save","print"])$(id).disabled=outdated;
+ if(outdated)$("basis").textContent="Подтверждение сведений изменилось. Сформируйте ответ заново перед выгрузкой.";
+}
 
 </script></html>

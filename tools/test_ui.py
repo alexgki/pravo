@@ -1,10 +1,10 @@
 """Run from project root with Playwright and Chromium installed."""
-import shutil
+import os, shutil
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
+    browser = pw.chromium.launch(executable_path=None if os.getenv('CI') else shutil.which('chromium'))
     page = browser.new_page()
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
@@ -225,3 +225,36 @@ with sync_playwright() as pw:
     assert original==page.input_value('#draft')
     assert not errors,errors
     print('Question filters OK')
+    page.fill('#appeal','В квартире холодно.')
+    page.click('#materialButton')
+    page.set_input_files('#materialFiles',dict(name='private.txt',mimeType='text/plain',buffer='Внутренняя запись 12345'.encode()))
+    page.wait_for_selector('#materialList details')
+    assert page.input_value('#appeal')=='В квартире холодно.'
+    assert page.input_value('#materialList select')=='1'
+    assert page.is_disabled('#materialList input[type=checkbox]')
+    fact='Согласно акту от 12 января температура составила 16 градусов.'
+    page.locator('#materialList textarea').last.fill(fact)
+    def generate_after_material():
+        page.locator('#materials .link').first.click()
+        page.click('#make')
+        text=page.input_value('#draft')
+        assert 'private.txt' not in text and '12345' not in text
+        return text
+    assert fact not in generate_after_material()
+    page.click('#materialButton')
+    page.check('#materialList input[type=checkbox]')
+    assert generate_after_material().count(fact)==1
+    page.click('#materialButton')
+    page.locator('#materialList textarea').first.fill('Изменённый акт')
+    assert not page.is_checked('#materialList input[type=checkbox]')
+    assert page.is_disabled("#word")
+    page.check('#materialList input[type=checkbox]')
+    page.locator('#materials .link').first.click()
+    page.fill('#appeal','Течёт крыша.')
+    page.click('#make')
+    assert fact not in page.input_value('#draft')
+    page.once('dialog',lambda dialog:dialog.accept())
+    page.click('#clearBtn')
+    assert page.locator('#materialList details').count()==0
+    assert not errors,errors
+    print('Materials OK')

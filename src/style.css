@@ -681,3 +681,11 @@ footer{text-align:center}
  .guideMenu button{padding:8px}
  .guideReader{border:0;height:auto;padding:2px;overflow:visible}
 }
+#materials{width:min(710px,95vw);max-height:88dvh}
+#materials .reviewCheck{display:flex;align-items:center;gap:10px;font-size:14px}
+#materials input[type=checkbox]{width:18px;height:18px;flex-shrink:0;accent-color:#5747bd}
+#materials textarea{min-height:100px;height:118px;margin:6px 0}
+#materials details{padding:14px;background:#f8f8fc;overflow-wrap:anywhere}
+#materials summary{color:#463c90;cursor:pointer}
+#materialStatus{white-space:pre-line;overflow-wrap:anywhere}
+#materials label{margin:12px 0}

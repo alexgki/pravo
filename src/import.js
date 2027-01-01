@@ -34,7 +34,11 @@ async function scan(image) {
   });
   return (await worker.recognize(image)).data.text.trim();
 }
-async function extract(file) {
+async function extract(
+  file,
+  status = $("progress"),
+  force = $("forceScan").checked,
+) {
   if (file.size > 20 * 1024 * 1024) throw Error("Размер файла превышает 20 МБ");
   const ext = file.name.split(".").pop().toLowerCase();
   if (ext === "txt") {
@@ -73,14 +77,14 @@ async function extract(file) {
     if (documentPdf.numPages > 30)
       throw Error("Разделите PDF на части до 30 страниц");
     for (let n = 1; n <= documentPdf.numPages; n++) {
-      $("progress").textContent =
+      status.textContent =
         "PDF · страница " + n + " из " + documentPdf.numPages;
       const page = await documentPdf.getPage(n);
       let text = (await page.getTextContent()).items
         .map((x) => (x.str || "") + (x.hasEOL ? "\n" : " "))
         .join("")
         .trim();
-      if (text.replace(/[^а-яё]/gi, "").length < 12 || $("forceScan").checked) {
+      if (text.replace(/[^а-яё]/gi, "").length < 12 || force) {
         const c = document.createElement("canvas"),
           v = page.getViewport({ scale: 1 });
         const viewport = page.getViewport({
@@ -105,7 +109,7 @@ $("files").onchange = async (e) => {
   if (!files.length) return;
   const notes = [];
   const controls = document.querySelectorAll(
-    "#files,#forceScan,#make,#clearBtn,.example,#appeal",
+    "#files,#materialFiles,#forceScan,#make,#clearBtn,.example,#appeal",
   );
   controls.forEach((c) => (c.disabled = true));
   try {
@@ -119,6 +123,7 @@ $("files").onchange = async (e) => {
           throw Error("Суммарный лимит 100 000 знаков. Файл не добавлен.");
         $("appeal").value = next;
         $("appeal").oninput();
+        revokeMaterials();
         refreshPlan();
         notes.push(f.name + " · " + text.length + " знаков");
       } catch (err) {
