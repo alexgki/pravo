@@ -175,23 +175,31 @@ function generate() {
     node("p", [...missing].join("\n\n"), review).style.whiteSpace = "pre-wrap";
   }
 
+  fields.opinions = new Map(
+    [...used]
+      .filter((id) => assessments.get(id)?.approved)
+      .map((id) => [id, assessments.get(id).wording.trim()]),
+  );
   const ready = used.size || fields.facts || fields.action || fields.decision;
   $("basis").textContent = !ready
     ? "Тема не определена. Добавьте её в данных проверки или напишите ответ вручную."
     : missing.size
       ? "Часть текста не распознана. Сверьте проект с обращением в разделе «Основания и проверка»."
       : "Сверьте выводы и факты перед отправкой.";
-  if (formal && ready && !fields.decision)
+  if (formal && ready && !fields.decision && !fields.opinions.size)
     $("basis").textContent +=
       " Введите вывод по делу в разделе «Данные проверки».";
   if ([...used].some((id) => courtPoint(id) && !courtExcerpt(courtPoint(id))))
     $("basis").textContent +=
       " Текст судебного разъяснения недоступен. Ссылка не включена.";
+  if (fields.opinions.size && fields.opinions.size < used.size)
+    $("basis").textContent += " В экспертизе проверены не все выводы.";
+  exportedOpinions = [...fields.opinions.values()];
   $("draft").value = ready
     ? composeLetter([...used], formal, fields, [...explanations])
     : "";
   $("draft").scrollTop = 0;
-  draftMaterials=reviewedStatements();
+  draftMaterials = reviewedStatements();
   syncMaterialExport();
   dirty = false;
   $("error").textContent = "";

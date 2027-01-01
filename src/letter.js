@@ -159,8 +159,13 @@ function composeLetter(ids, formal, fields = {}, details = []) {
     );
   if (action) sections.push("Принятые меры\n" + action);
   if (appealOrder) sections.push("Порядок обжалования\n" + appealOrder);
+  const reviewed = fields.opinions?.size;
   const result =
-    decision ||
+    (reviewed
+      ? [
+          ...new Set([...fields.opinions.values(), decision].filter(Boolean)),
+        ].join("\n\n")
+      : decision) ||
     ids
       .map((id) =>
         id === 28 && temporaryOnly
@@ -173,7 +178,7 @@ function composeLetter(ids, formal, fields = {}, details = []) {
     facts;
   if (result && (ids.length || decision)) {
     if (!formal) sections.push("Итог\n" + result);
-    else if (decision) sections.push(decision);
+    else if (decision || reviewed) sections.push(result);
     else if (/^[А-ЯЁ]{2}|^Вы[ ,]|^Ваш/.test(result)) sections.push(result);
     else
       sections.push(

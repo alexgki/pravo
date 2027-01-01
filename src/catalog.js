@@ -229,6 +229,7 @@ function page(i) {
     "Шаблоны ответов",
     "Разъяснения законодателя и правоприменителя",
     "Запросы",
+    "Правовая экспертиза",
   ][i];
   $("sub").textContent = [
     "Внесите текст обращения и выберите стиль письма",
@@ -237,19 +238,22 @@ function page(i) {
     "Выберите тему для просмотра текста",
     "Вопросы по ЖКХ, правовые основания и судебная практика",
     "План сбора сведений по доводам обращения",
+    "Проверка материалов и подготовка вывода по каждому вопросу",
   ][i];
   const planning = i === 5;
   $("formPage").hidden = !!i && !planning;
   $("formPage").classList.toggle("planning", planning);
   $("plan").hidden = $("returnEditor").hidden = !planning;
-  $("library").hidden = !i || planning;
+  $("library").hidden = !i || planning || i === 6;
+  $("expertise").hidden = i !== 6;
+  if (i === 6) reviewPage();
   if (planning) {
     view(false);
     showPlan();
   }
 
   $("query").value = "";
-  if (!planning) render();
+  if (!planning && i !== 6) render();
   scrollTo(0, 0);
 }
 document

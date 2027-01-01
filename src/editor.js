@@ -49,12 +49,14 @@ function reset() {
 function choose(i) {
   if (
     (dirty ||
+      hasAssessment() ||
       materialEntries.length ||
       ($("appeal").value && $("progress").textContent)) &&
     !confirm("Очистить карточку и загруженный текст?")
   )
     return;
   dirty = false;
+  clearExpertise();
   resetMaterials();
   view(false);
   $("facts").value = "";

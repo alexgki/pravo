@@ -25,6 +25,7 @@ function discardSuggestion(entry) {
   entry.suggestion = null;
 }
 function revokeMaterials() {
+  invalidateOpinions();
   for (const entry of materialEntries) {
     entry.confirm.checked = false;
     discardSuggestion(entry);
@@ -71,8 +72,9 @@ function addMaterial(text = "", name = "") {
   node("span", "Сверено с документом. Включить формулировку в ответ", label);
   const remove = node("button", "Удалить материал", card);
   remove.className = "link";
-  const entry = { card, source, body, statement, confirm };
+  const entry = { card, source, body, statement, confirm, issue: topic };
   materialEntries.push(entry);
+  invalidateOpinions();
   function refresh() {
     title.textContent =
       (source.value.trim() || "Новый материал") +
@@ -108,6 +110,7 @@ function addMaterial(text = "", name = "") {
     refresh();
   };
   card.oninput = (e) => {
+    invalidateOpinions();
     if (e.target === body || e.target === topic || e.target === source)
       discardSuggestion(entry);
     if (e.target === body || e.target === topic) {
@@ -137,6 +140,7 @@ function addMaterial(text = "", name = "") {
       return;
     materialEntries.splice(materialEntries.indexOf(entry), 1);
     card.remove();
+    invalidateOpinions();
     materialCount();
     stale();
   };
@@ -188,9 +192,9 @@ $("materialFiles").onchange = async (e) => {
 // A previously generated draft may still contain a statement that was withdrawn.
 let draftMaterials = [];
 function syncMaterialExport() {
-  const outdated = draftMaterials.some(
-    (text) => !reviewedStatements().includes(text),
-  );
+  const outdated =
+    exportedOpinions.some((t) => !approvedOpinions().includes(t)) ||
+    draftMaterials.some((text) => !reviewedStatements().includes(text));
   for (const id of ["copy", "word", "save", "print"]) $(id).disabled = outdated;
   if (outdated)
     $("basis").textContent =

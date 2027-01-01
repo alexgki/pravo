@@ -289,3 +289,49 @@ with sync_playwright() as pw:
     }""")
     assert not errors,errors
     print('Comparison OK')
+    page.locator('#materials .link').first.click()
+    page.click('#reviewNav')
+    assert page.locator('#reviewIssue option').count()==2
+    page.select_option('#reviewIssue','1')
+    page.select_option('#reviewBody select','concern')
+    page.locator('#reviewBody textarea').fill('Контрольный вывод по отоплению.')
+    include=page.locator('#reviewBody input').last
+    assert include.is_disabled()
+    page.click('#reviewDocuments')
+    page.locator('#materialList textarea').first.fill('Температура воздуха в комнате 20 °C.')
+    page.wait_for_selector('.comparison .divergence')
+    page.locator('#materialList textarea').last.fill('В акте указана температура 20 °C.')
+    page.check('#materialList input[type=checkbox]')
+    page.locator('#materials .link').first.click()
+    page.locator('#reviewBody input').first.check()
+    assert include.is_disabled()
+    page.check('.reviewWarning input')
+    include.check()
+    page.select_option('#reviewIssue','3')
+    page.select_option('#reviewBody select','missing')
+    page.get_by_text('Подготовить основу вывода').click()
+    assert 'График уборки' in page.input_value('#reviewBody textarea')
+    page.click('#reviewReturn')
+    page.click('#make')
+    draft=page.input_value('#draft')
+    assert draft.count('Контрольный вывод по отоплению.')==1 and 'График уборки подъезда, журналы' not in draft
+    assert 'не все выводы' in page.inner_text('#basis')
+    page.click('#reviewNav')
+    page.select_option('#reviewIssue','1')
+    include.uncheck()
+    page.click('#reviewReturn')
+    assert page.is_disabled('#save')
+    page.once('dialog',lambda dialog:dialog.accept())
+    page.click('#clearBtn')
+    page.click('#reviewNav')
+    assert page.is_hidden('#reviewControls')
+    assert page.evaluate('assessments.size')==0
+    assert page.evaluate("""()=>data.every((d,i)=>{
+       $('appeal').value=d[2];$('topic').value=i;selectedIssue=i;reviewPage();
+       return $('reviewIssue').value===String(i)&&$('reviewBody').querySelector('a')&&
+       !$('reviewBody').textContent.includes('undefined')
+    })""")
+    page.set_viewport_size(dict(width=360,height=800))
+    assert page.evaluate('document.body.scrollWidth')<=360
+    assert not errors,errors
+    print('Expertise OK')
