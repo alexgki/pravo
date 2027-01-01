@@ -617,7 +617,7 @@ nav svg{flex-shrink:0}
 nav button.active,nav button:hover,nav #requestsNav:hover,nav #requestsNav.active{background:#484671;color:white;box-shadow:inset 3px 0 #beb7ff}
 nav #requestsNav{order:1}
 nav .refLabel{order:2}
-nav button:not(:first-of-type):not(#requestsNav):not(#reviewNav):not(#measureNav){order:3}
+nav button:not(:first-of-type):not(#requestsNav):not(#reviewNav):not(#measureNav):not(#deskNav){order:3}
 nav small{display:block;color:#a6a7c7;font-size:10px;text-transform:uppercase;letter-spacing:1.65px;margin:26px 12px 8px}
 .city{opacity:.42;margin-top:auto;overflow:hidden}
 .city svg{display:block;width:130%}
@@ -737,13 +737,76 @@ nav #measureNav{order:1}
  #reviewNav,#measureNav{grid-column:auto}
  #measures .row{flex-wrap:wrap}
 }
+nav #deskNav{order:0}
+nav button:first-of-type{order:1}
+#deskStats,.caseGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#deskStats{grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0}
+#deskStats div{background:white;border:1px solid #e1dfed;padding:15px;border-radius:12px}
+#deskStats b{display:block;color:#4438a1;font-size:26px}
+#deskStats div:nth-child(3) b{color:#af4922}
+.deskTools,.deskLine,.deskCheck{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+#desk .primary{margin:0;width:auto;padding:10px 15px}
+#deskTabs button{border-radius:8px;padding:8px 13px;color:#433d79}
+#deskTabs button[aria-pressed=true]{background:#5547b5;color:white}
+#deskFilters>*{flex:1 1 190px;min-width:0}
+#deskRows{overflow-wrap:anywhere;max-height:50vh;overflow:auto}
+.deskLine{border-bottom:1px solid #e1dfed;padding:10px 0}
+.deskBar{display:grid;grid-template-columns:1fr 1fr 30px;gap:10px;align-items:center;margin:10px 0}
+.deskBar progress{accent-color:#5747bd;width:100%}
+#caseBox{width:min(720px,94vw);max-height:90dvh}
+.caseGrid label{font-size:14px;margin:0;min-width:0}
+.caseGrid :is(input,select){margin-top:5px;font-weight:400;padding:9px;min-width:0}
+#caseTexts{width:18px;height:18px;accent-color:#5847b6}
+.deskCheck{display:grid;grid-template-columns:20px auto;font-size:14px}
+#caseError{color:#a44123}
+#saveMatter{overflow-wrap:anywhere}
+@media(max-width:850px){
+ #deskStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .caseGrid{grid-template-columns:100%}
+ #deskTabs{gap:4px}
+ #deskTabs button{padding:7px;font-size:13px}
+}
 </style>
-<header><nav aria-label="Основная навигация"><strong><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21h20M4 21V8l8-5 8 5v13M9 10v2m6-2v2m-6 4v2m6-2v2"/></svg></i> ЖКХ<span>.ПРАВО</span></strong><small>Рабочее место</small><button class="active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H4v16h16V10M10 14l1-4 8-8 3 3-8 8z"/></svg>Конструктор ответа</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Правовая база</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-6 10 6H2M5 12v6m5-6v6m4-6v6m5-6v6M2 21h20"/></svg>Практика</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Шаблоны</button><button id="guide" title="Разъяснения законодателя и правоприменителя"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/></svg>Разъяснения</button><button id="requestsNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H4v16h16V5h-5M9 3h6v4H9zM8 12l1 1 2-2m2 1h3m-8 5h8"/></svg>Запросы</button><small class="refLabel">Справочники</small><button id="reviewNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2l9 4v6q-1 6-9 10-8-4-9-10V6zM8 11l3 3 5-6"/></svg>Правовая экспертиза</button><button id="measureNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM9 10h6m-6 4h6m-6 4h4"/></svg>Меры реагирования</button></nav><div class="city"><svg viewBox="0 0 410 136" fill="#dfebf6" stroke="#90adc8" stroke-width="1.2"><defs><pattern id="win" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M4 4h6v8H4z" fill="#fff"/></pattern></defs><circle cx="288" cy="80" r="67" fill="#cfedea" stroke="none"/><g id="houses"></g><path d="M0 135H410M35 64h38m257-28h41M100 30h43"/><g fill="#94d5ca"><circle cx="65" cy="111" r="14"/><circle cx="180" cy="105" r="19"/><circle cx="356" cy="110" r="16"/></g><path d="M65 110v25m115-32v32m176-25v25"/></svg></div></header>
+<header><nav aria-label="Основная навигация"><strong><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21h20M4 21V8l8-5 8 5v13M9 10v2m6-2v2m-6 4v2m6-2v2"/></svg></i> ЖКХ<span>.ПРАВО</span></strong><small>Рабочее место</small><button class="active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H4v16h16V10M10 14l1-4 8-8 3 3-8 8z"/></svg>Конструктор ответа</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Правовая база</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-6 10 6H2M5 12v6m5-6v6m4-6v6m5-6v6M2 21h20"/></svg>Практика</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Шаблоны</button><button id="guide" title="Разъяснения законодателя и правоприменителя"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/></svg>Разъяснения</button><button id="requestsNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H4v16h16V5h-5M9 3h6v4H9zM8 12l1 1 2-2m2 1h3m-8 5h8"/></svg>Запросы</button><small class="refLabel">Справочники</small><button id="reviewNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2l9 4v6q-1 6-9 10-8-4-9-10V6zM8 11l3 3 5-6"/></svg>Правовая экспертиза</button><button id="measureNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM9 10h6m-6 4h6m-6 4h4"/></svg>Меры реагирования</button><button id="deskNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z"/></svg>Рабочий стол</button></nav><div class="city"><svg viewBox="0 0 410 136" fill="#dfebf6" stroke="#90adc8" stroke-width="1.2"><defs><pattern id="win" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M4 4h6v8H4z" fill="#fff"/></pattern></defs><circle cx="288" cy="80" r="67" fill="#cfedea" stroke="none"/><g id="houses"></g><path d="M0 135H410M35 64h38m257-28h41M100 30h43"/><g fill="#94d5ca"><circle cx="65" cy="111" r="14"/><circle cx="180" cy="105" r="19"/><circle cx="356" cy="110" r="16"/></g><path d="M65 110v25m115-32v32m176-25v25"/></svg></div></header>
 <main><div class="hero"><h1 id="heading"></h1><div class="muted" id="sub"></div></div>
+<section id="desk" hidden>
+<div class="deskTools"><button class="primary" id="newMatter">＋ Новое обращение</button><button class="link" id="registerMatter">Сохранить текущую карточку</button></div>
+<p class="muted">Личный реестр этого браузера. Только обезличенные данные. Очистка данных сайта удалит реестр.</p>
+<div id="deskStats"></div>
+<div class="deskTools" id="deskTabs"><button>Реестр</button><button>Календарь сроков</button><button>Аналитика</button></div>
+<article>
+<div class="deskTools" id="deskFilters"><input type="search" id="deskSearch" placeholder="Номер, тема или исполнитель" aria-label="Поиск по реестру"><select id="deskState" aria-label="Статус дела"></select></div>
+<div id="deskMonthTools" class="deskTools"><button aria-label="Предыдущий месяц" id="prevMonth">←</button><b id="deskMonth"></b><button aria-label="Следующий месяц" id="nextMonth">→</button><button class="link" id="thisMonth">Сегодня</button></div>
+<p id="deskMessage" role="status"></p><div id="deskRows"></div>
+</article>
+</section>
+<dialog id="caseBox" aria-label="Карточка реестра">
+<div class="row"><b>Карточка реестра</b><button class="link" onclick="this.closest('dialog').close()">Закрыть ×</button></div>
+<form id="caseForm">
+<p class="reviewWarning">Сведения сохраняются без шифрования в профиле браузера. Не вводите персональные данные. На общем компьютере доступ к ним могут получить другие пользователи профиля.</p>
+<div class="caseGrid">
+<label>Номер дела<input required id="caseReg" maxlength="80"></label>
+<label>Дата регистрации<input type="date" id="caseDate" required></label>
+<label>Исполнитель или отдел<input id="caseOwner" maxlength="80" placeholder="Код сотрудника"></label>
+<label>Статус обращения<select id="caseState"></select></label>
+<label>Срок ответа<input type="date" id="caseDue" required></label>
+<label>Состояние проверки<select id="caseCheck"></select></label>
+<label>Статус запросов<select id="caseRequest"></select></label>
+<label>Контрольная дата запроса<input type="date" id="caseRequestDue"></label>
+<label>Результат по делу<select id="caseOutcome"></select></label>
+<label>Тема для статистики<select id="caseCategory" required></select></label>
+</div>
+<small>Ориентир для ответа — 30 календарных дней после регистрации. Проверьте применимый порядок, специальные сроки и продления. Срок можно исправить.</small>
+<label class="deskCheck"><input type="checkbox" id="caseTexts">Сохранить обезличенный текст обращения и версии проектов ответа и мер</label>
+<small id="caseTextNotice"></small>
+<p role="alert" id="caseError"></p>
+<button class="primary">Сохранить в этом браузере</button>
+</form>
+</dialog>
 <section id="formPage" class="grid">
 <div id="tabs"><button id="incoming">Обращение</button><button id="outgoing">Ответ</button></div>
 <article id="inputPanel">
-<div class="row"><b>Обращение гражданина</b><button class="link" id="clearBtn">Очистить</button></div>
+<div class="row"><b>Обращение гражданина</b><button class="link" id="saveMatter">В реестр</button><button class="link" id="clearBtn">Очистить</button></div>
 <div class="tools"><button data-open="uploadBox">＋ Файлы</button><button data-open="samples">Примеры</button><button data-open="record">Данные проверки</button><button id="materialButton">Материалы проверки</button></div>
 <textarea id="appeal" maxlength="100000" aria-label="Текст обращения" placeholder="Вставьте обращение жителя или выберите пример…"></textarea>
 <div class="row"><small>Удалите ФИО, адрес и другие личные данные</small><small id="count"></small></div>
@@ -2003,8 +2066,9 @@ function reset() {
   $("error").textContent = "";
   $("count").textContent = $("appeal").value.length + "/100000";
 }
-function choose(i) {
+function choose(i, approved = false) {
   if (
+    !approved &&
     (dirty ||
       measureEdited ||
       $("measureText").value ||
@@ -2015,6 +2079,7 @@ function choose(i) {
   )
     return;
   dirty = false;
+  forgetMatter();
   clearMeasure();
   clearExpertise();
   resetMaterials();
@@ -3354,6 +3419,7 @@ function page(i) {
     "Запросы",
     "Правовая экспертиза",
     "Меры реагирования",
+    "Рабочий стол инспектора",
   ][i];
   $("sub").textContent = [
     "Внесите текст обращения и выберите стиль письма",
@@ -3364,7 +3430,10 @@ function page(i) {
     "План сбора сведений по доводам обращения",
     "Проверка материалов и подготовка вывода по каждому вопросу",
     "Проекты документов по выбранному вопросу обращения",
+    "Дела, сроки и результаты рассмотрения",
   ][i];
+  $("desk").hidden = i !== 8;
+  if (i === 8) deskPage();
   const planning = i === 5;
   $("formPage").hidden = !!i && !planning;
   $("formPage").classList.toggle("planning", planning);
@@ -5729,5 +5798,476 @@ $("measureSave").onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
+
+const casePrefix = "zhkh-pravo:case:v1:";
+const caseStates = [
+  "Зарегистрировано",
+  "В работе",
+  "Ожидание сведений",
+  "На согласовании",
+  "Завершено",
+];
+const caseOutcomes = [
+  "Не оценено",
+  "Нарушение установлено",
+  "Нарушение не установлено",
+  "Дано разъяснение",
+  "Переадресовано",
+];
+const todayISO = (now = new Date()) =>
+  [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0"),
+  ].join("-");
+const addDays = (iso, n) =>
+  new Date(Date.parse(iso) + n * 86400000).toISOString().slice(0, 10);
+const shortDate = (iso) => iso.split("-").reverse().join(".");
+let activeMatter = null,
+  editingMatter = null,
+  deskTab = 0,
+  monthISO = todayISO().slice(0, 7);
+for (const [id, labels] of Object.entries({
+  caseState: caseStates,
+  caseOutcome: caseOutcomes,
+  caseRequest: ["Нет запросов", "Готовится", "Направлен", "Ответ получен"],
+  caseCheck: [
+    "Не начата",
+    "Сбор материалов",
+    "Проводится",
+    "Завершена",
+    "Не требуется",
+  ],
+  deskState: ["Все статусы", "Срок нарушен", "Ближайшие 7 дней", ...caseStates],
+}))
+  for (const label of labels) $(id).add(new Option(label, label));
+function listMatters() {
+  const records = [];
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith(casePrefix)) continue;
+    const item = JSON.parse(localStorage.getItem(key));
+    if (
+      item?.id &&
+      key === casePrefix + item.id &&
+      Array.isArray(item.versions)
+    )
+      records.push(item);
+  }
+  return records.sort((a, b) => a.due.localeCompare(b.due));
+}
+function matterButton() {
+  $("saveMatter").textContent = activeMatter
+    ? "Дело " + activeMatter.reg + " · сохранить"
+    : "В реестр";
+}
+function forgetMatter() {
+  activeMatter = null;
+  editingMatter = null;
+  matterButton();
+}
+const matterFields = {
+  Reg: "reg",
+  Date: "date",
+  Due: "due",
+  Owner: "owner",
+  State: "state",
+  Check: "check",
+  Request: "request",
+  RequestDue: "requestDue",
+  Outcome: "outcome",
+  Category: "category",
+};
+function editMatter(record, metadataOnly = false) {
+  if (!metadataOnly && !$("appeal").value.trim()) {
+    page(0);
+    view(false);
+    $("error").textContent = "Сначала введите обращение.";
+    return;
+  }
+  editingMatter = { record, metadataOnly };
+  const date = metadataOnly
+    ? record.date
+    : $("dateIn").value || record?.date || todayISO();
+  const topics = metadataOnly
+    ? record.topics
+    : [
+        ...new Set(
+          [...detect().map((d) => d[0]), data[+$("topic").value]?.[0]].filter(
+            Boolean,
+          ),
+        ),
+      ];
+  editingMatter.topics = topics;
+  const select = $("caseCategory");
+  select.replaceChildren();
+  for (const t of new Set(
+    [
+      ...topics,
+      record?.category,
+      ...data.map((d) => d[0]),
+      "Иной вопрос",
+    ].filter(Boolean),
+  ))
+    select.add(new Option(t, t));
+  const values = {
+    date,
+    due: addDays(date, 30),
+    state: caseStates[0],
+    check: "Не начата",
+    request: "Нет запросов",
+    outcome: caseOutcomes[0],
+    category: topics[0] || "Иной вопрос",
+    ...record,
+  };
+  if (!metadataOnly) {
+    values.date = date;
+    values.reg = $("reg").value || record?.reg;
+    if (record && record.due === addDays(record.date, 30))
+      values.due = addDays(date, 30);
+  }
+  for (const [suffix, key] of Object.entries(matterFields))
+    $("case" + suffix).value = values[key] || "";
+  $("caseTexts").checked = false;
+  $("caseTextNotice").textContent = record?.versions.length
+    ? "Ранее сохранённые версии останутся в истории. При открытии дела будет подставлена последняя сохранённая версия обращения."
+    : "Без отметки сохраняются только поля реестра. Материалы проверки и служебные заметки не включаются.";
+  $("caseTexts").parentElement.hidden = metadataOnly;
+  $("caseError").textContent = "";
+  $("caseBox").showModal();
+}
+$("caseDate").onchange = () => {
+  if ($("caseDate").value)
+    $("caseDue").value = addDays($("caseDate").value, 30);
+};
+$("caseForm").onsubmit = (e) => {
+  e.preventDefault();
+  const { record, metadataOnly, topics } = editingMatter;
+  const item = Object.fromEntries(
+    Object.entries(matterFields).map(([suffix, key]) => [
+      key,
+      $("case" + suffix).value.trim(),
+    ]),
+  );
+  const error = (t) => ($("caseError").textContent = t);
+  if (
+    !item.reg ||
+    item.due < item.date ||
+    (item.requestDue && item.requestDue < item.date)
+  )
+    return error(
+      "Укажите номер и проверьте даты. Срок не может предшествовать регистрации.",
+    );
+  try {
+    const all = listMatters();
+    if (
+      record &&
+      all.find((r) => r.id === record.id)?.revision !== record.revision
+    )
+      return error(
+        "Дело было изменено или удалено. Обновите реестр и откройте актуальную карточку.",
+      );
+    if (
+      all.some(
+        (r) =>
+          r.id !== record?.id &&
+          r.reg.toLowerCase() === item.reg.toLowerCase() &&
+          r.date.slice(0, 4) === item.date.slice(0, 4),
+      )
+    )
+      return error("Такой номер за этот год уже есть в реестре.");
+    item.id = record?.id || crypto.randomUUID();
+    item.revision = crypto.randomUUID();
+    item.topics = topics;
+    item.versions = [...(record?.versions || [])];
+    if (!metadataOnly && $("caseTexts").checked) {
+      const documents = [
+        ["Обращение", "appeal"],
+        ["Проект ответа", "draft"],
+        ["Проект меры", "measureText"],
+      ];
+      if (
+        ($("draft").value && $("save").disabled) ||
+        ($("measureText").value && $("measureSave").disabled)
+      )
+        return error(
+          "Обновите и проверьте проекты перед сохранением текстов или сохраните только поля карточки.",
+        );
+      for (const [title, id] of documents) {
+        const text = $(id).value.trim();
+        if (
+          text &&
+          item.versions.findLast((v) => v.title === title)?.text !== text
+        )
+          item.versions.push({ title, text, time: new Date().toISOString() });
+      }
+    }
+    localStorage.setItem(casePrefix + item.id, JSON.stringify(item));
+    if (!metadataOnly || activeMatter?.id === item.id) {
+      activeMatter = item;
+      matterButton();
+      const changed =
+        $("reg").value !== item.reg || $("dateIn").value !== item.date;
+      $("reg").value = item.reg;
+      $("dateIn").value = item.date;
+      $("dateIn").oninput();
+      if (changed) stale();
+    }
+    $("caseBox").close();
+    editingMatter = null;
+    deskTab = 0;
+    $("deskSearch").value = "";
+    $("deskState").selectedIndex = 0;
+    page(8);
+  } catch {
+    error(
+      "Сохранение не выполнено. Проверьте доступ к хранилищу браузера и свободное место.",
+    );
+  }
+};
+function deskAction(parent, text, fn) {
+  const b = node("button", text, parent);
+  b.className = "link";
+  b.onclick = fn;
+  return b;
+}
+function loadMatter(item) {
+  const replacing = $("files").disabled || $("materialFiles").disabled;
+  if (replacing) {
+    $("deskMessage").textContent = "Дождитесь окончания обработки файла.";
+    return;
+  }
+  const occupied =
+    $("appeal").value ||
+    $("draft").value ||
+    materialEntries.length ||
+    hasAssessment() ||
+    measureEdited;
+  if (
+    occupied &&
+    !confirm(
+      "Заменить текущую карточку? Несохранённые данные проверки и проекты будут очищены.",
+    )
+  )
+    return;
+  choose(-1, true);
+  if (!item) return;
+  activeMatter = item;
+  matterButton();
+  $("reg").value = item.reg;
+  $("dateIn").value = item.date;
+  $("dateIn").oninput();
+  $("appeal").value =
+    item.versions.findLast((v) => v.title === "Обращение")?.text || "";
+  const category = data.findIndex((d) => d[0] === item.category);
+  if (!$("appeal").value) $("topic").value = category;
+  reset();
+  $("basis").textContent = $("appeal").value
+    ? "Открыта последняя сохранённая версия обращения. Сверьте сведения перед подготовкой нового ответа."
+    : "Сохранены только реквизиты. Введите текст обращения.";
+}
+function pendingDates(item) {
+  if (item.state === caseStates[4]) return [];
+  const dates = [[item.due, "Ответ"]];
+  if (item.requestDue && ["Готовится", "Направлен"].includes(item.request))
+    dates.push([item.requestDue, "Запрос"]);
+  return dates;
+}
+function deskPage() {
+  const area = $("deskRows"),
+    metrics = $("deskStats"),
+    msg = $("deskMessage");
+  area.replaceChildren();
+  metrics.replaceChildren();
+  msg.textContent = "";
+  $("deskFilters").hidden = deskTab !== 0;
+  $("deskMonthTools").hidden = deskTab !== 1;
+  [...$("deskTabs").children].forEach((b, i) =>
+    b.setAttribute("aria-pressed", i === deskTab),
+  );
+  let items;
+  try {
+    items = listMatters();
+  } catch {
+    msg.textContent =
+      "Не удалось прочитать реестр. Проверьте доступ к локальному хранилищу.";
+    return;
+  }
+  const today = todayISO();
+  const late = (r) => pendingDates(r).some(([d]) => d < today);
+  const soon = (r) =>
+    pendingDates(r).some(([d]) => d >= today && d < addDays(today, 7));
+  for (const [name, value] of [
+    ["Всего дел", items.length],
+    ["Открыто", items.filter((r) => pendingDates(r).length).length],
+    ["Просрочено", items.filter(late).length],
+    ["Срок в ближайшие 7 дней", items.filter(soon).length],
+  ]) {
+    const card = node("div", "", metrics);
+    node("small", name, card);
+    node("b", value, card);
+  }
+  if (!items.length) {
+    $("deskMonthTools").hidden = true;
+    msg.textContent =
+      "Реестр пуст. Заполните обращение в конструкторе и нажмите «В реестр».";
+    return;
+  }
+  if (deskTab === 2) {
+    node("h2", "Результаты рассмотрения", area);
+    node(
+      "p",
+      "По оценке инспектора. Каждое дело учитывается один раз по выбранной теме.",
+      area,
+    );
+    for (const label of caseOutcomes) {
+      const count = items.filter((r) => r.outcome === label).length;
+      const group = node("div", "", area);
+      group.className = "deskBar";
+      node("span", label, group);
+      const bar = node("progress", "", group);
+      bar.max = items.length;
+      bar.value = count;
+      node("b", count, group);
+    }
+    node("h3", "Установленные нарушения по темам", area);
+    const counts = new Map();
+    for (const r of items.filter((r) => r.outcome === caseOutcomes[1]))
+      counts.set(r.category, (counts.get(r.category) || 0) + 1);
+    if (!counts.size)
+      node("p", "Нет дел с отметкой об установленном нарушении.", area);
+    for (const [key, n] of [...counts].sort((a, b) => b[1] - a[1]))
+      node("p", key + " — " + n, area);
+    return;
+  }
+  if (deskTab === 1) {
+    $("deskMonth").textContent = new Date(
+      monthISO + "-01T12:00",
+    ).toLocaleDateString("ru-RU", { month: "long", year: "numeric" });
+    const dates = items
+      .flatMap((item) =>
+        pendingDates(item).map(([day, what]) => ({ day, what, item })),
+      )
+      .filter((e) => e.day.startsWith(monthISO))
+      .sort((a, b) => a.day.localeCompare(b.day));
+    if (!dates.length)
+      msg.textContent = "В выбранном месяце нет активных сроков.";
+    for (const { day, what, item } of dates) {
+      const line = node("div", "", area);
+      line.className = "deskLine";
+      node(
+        "b",
+        shortDate(day) +
+          (day === today ? " · сегодня" : day < today ? " · просрочено" : ""),
+        line,
+      );
+      deskAction(line, what + " · " + item.reg + " · " + item.category, () =>
+        editMatter(item, true),
+      );
+    }
+    return;
+  }
+  const status = $("deskState").value,
+    q = fold($("deskSearch").value.trim());
+  const shown = items.filter(
+    (r) =>
+      fold([r.reg, r.owner, r.category, ...r.topics].join(" ")).includes(q) &&
+      (status === "Все статусы" ||
+        r.state === status ||
+        (status === "Срок нарушен" && late(r)) ||
+        (status === "Ближайшие 7 дней" && soon(r))),
+  );
+  msg.textContent = "Найдено дел · " + shown.length;
+  for (const item of shown) {
+    const row = node("details", "", area);
+    const title = node("summary", item.reg + " · " + item.category, row);
+    node(
+      "small",
+      item.state +
+        " · до " +
+        shortDate(item.due) +
+        (late(item) ? " · Есть просроченный срок" : "") +
+        " · " +
+        (item.owner || "Без исполнителя"),
+      title,
+    );
+    node(
+      "p",
+      "Регистрация " +
+        shortDate(item.date) +
+        " · Проверка — " +
+        item.check +
+        " · Запрос — " +
+        item.request +
+        (item.requestDue ? " · " + shortDate(item.requestDue) : ""),
+      row,
+    );
+    node("p", item.outcome, row);
+    const actions = node("div", "", row);
+    actions.className = "deskTools";
+    deskAction(actions, "Открыть в конструкторе", () => loadMatter(item));
+    deskAction(actions, "Реквизиты и сроки", () => editMatter(item, true));
+    deskAction(actions, "Удалить", () => {
+      if (
+        !confirm(
+          "Удалить дело " + item.reg + " и все сохранённые версии из браузера?",
+        )
+      )
+        return;
+      try {
+        if (
+          listMatters().find((r) => r.id === item.id)?.revision !==
+          item.revision
+        ) {
+          msg.textContent = "Дело изменено. Откройте актуальную версию.";
+          return;
+        }
+        localStorage.removeItem(casePrefix + item.id);
+        if (activeMatter?.id === item.id) forgetMatter();
+        deskPage();
+      } catch {
+        msg.textContent = "Удалить дело не удалось.";
+      }
+    });
+    node("h3", "История документов · " + item.versions.length, row);
+    for (const v of [...item.versions].reverse()) {
+      const version = node("details", "", row);
+      node(
+        "summary",
+        v.title + " · " + new Date(v.time).toLocaleString("ru-RU"),
+        version,
+      );
+      node("p", v.text, version).style.whiteSpace = "pre-wrap";
+      deskAction(version, "Скачать Word", () =>
+        downloadWord(v.text, v.title + ".docx", "deskMessage"),
+      );
+    }
+  }
+}
+$("newMatter").onclick = () => loadMatter(null);
+$("saveMatter").onclick = $("registerMatter").onclick = () =>
+  editMatter(activeMatter);
+$("deskSearch").oninput = $("deskState").onchange = deskPage;
+[...$("deskTabs").children].forEach(
+  (b, i) =>
+    (b.onclick = () => {
+      deskTab = i;
+      deskPage();
+    }),
+);
+function moveMonth(n) {
+  const d = new Date(monthISO + "-01T12:00");
+  d.setMonth(d.getMonth() + n);
+  monthISO = todayISO(d).slice(0, 7);
+  deskPage();
+}
+$("prevMonth").onclick = () => moveMonth(-1);
+$("nextMonth").onclick = () => moveMonth(1);
+$("thisMonth").onclick = () => {
+  monthISO = todayISO().slice(0, 7);
+  deskPage();
+};
+window.addEventListener("storage", () => {
+  if (current === 8) deskPage();
+});
 
 </script></html>

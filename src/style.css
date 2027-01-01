@@ -616,7 +616,7 @@ nav svg{flex-shrink:0}
 nav button.active,nav button:hover,nav #requestsNav:hover,nav #requestsNav.active{background:#484671;color:white;box-shadow:inset 3px 0 #beb7ff}
 nav #requestsNav{order:1}
 nav .refLabel{order:2}
-nav button:not(:first-of-type):not(#requestsNav):not(#reviewNav):not(#measureNav){order:3}
+nav button:not(:first-of-type):not(#requestsNav):not(#reviewNav):not(#measureNav):not(#deskNav){order:3}
 nav small{display:block;color:#a6a7c7;font-size:10px;text-transform:uppercase;letter-spacing:1.65px;margin:26px 12px 8px}
 .city{opacity:.42;margin-top:auto;overflow:hidden}
 .city svg{display:block;width:130%}
@@ -735,4 +735,33 @@ nav #measureNav{order:1}
  #measureWorkspace #measureText{height:46dvh}
  #reviewNav,#measureNav{grid-column:auto}
  #measures .row{flex-wrap:wrap}
+}
+nav #deskNav{order:0}
+nav button:first-of-type{order:1}
+#deskStats,.caseGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#deskStats{grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0}
+#deskStats div{background:white;border:1px solid #e1dfed;padding:15px;border-radius:12px}
+#deskStats b{display:block;color:#4438a1;font-size:26px}
+#deskStats div:nth-child(3) b{color:#af4922}
+.deskTools,.deskLine,.deskCheck{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+#desk .primary{margin:0;width:auto;padding:10px 15px}
+#deskTabs button{border-radius:8px;padding:8px 13px;color:#433d79}
+#deskTabs button[aria-pressed=true]{background:#5547b5;color:white}
+#deskFilters>*{flex:1 1 190px;min-width:0}
+#deskRows{overflow-wrap:anywhere;max-height:50vh;overflow:auto}
+.deskLine{border-bottom:1px solid #e1dfed;padding:10px 0}
+.deskBar{display:grid;grid-template-columns:1fr 1fr 30px;gap:10px;align-items:center;margin:10px 0}
+.deskBar progress{accent-color:#5747bd;width:100%}
+#caseBox{width:min(720px,94vw);max-height:90dvh}
+.caseGrid label{font-size:14px;margin:0;min-width:0}
+.caseGrid :is(input,select){margin-top:5px;font-weight:400;padding:9px;min-width:0}
+#caseTexts{width:18px;height:18px;accent-color:#5847b6}
+.deskCheck{display:grid;grid-template-columns:20px auto;font-size:14px}
+#caseError{color:#a44123}
+#saveMatter{overflow-wrap:anywhere}
+@media(max-width:850px){
+ #deskStats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .caseGrid{grid-template-columns:100%}
+ #deskTabs{gap:4px}
+ #deskTabs button{padding:7px;font-size:13px}
 }

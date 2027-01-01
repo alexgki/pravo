@@ -46,8 +46,9 @@ function reset() {
   $("error").textContent = "";
   $("count").textContent = $("appeal").value.length + "/100000";
 }
-function choose(i) {
+function choose(i, approved = false) {
   if (
+    !approved &&
     (dirty ||
       measureEdited ||
       $("measureText").value ||
@@ -58,6 +59,7 @@ function choose(i) {
   )
     return;
   dirty = false;
+  forgetMatter();
   clearMeasure();
   clearExpertise();
   resetMaterials();
