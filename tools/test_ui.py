@@ -9,7 +9,8 @@ with sync_playwright() as pw:
     errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.set_default_timeout(5000)
-    page.set_content(Path('index.html').read_text())
+    page.route('https://app.test/vendor/fflate.js',lambda route:route.fulfill(path='vendor/fflate.js',content_type='application/javascript'))
+    page.set_content(Path('index.html').read_text().replace('<meta charset="utf-8">','<meta charset="utf-8"><base href="https://app.test/">'))
     assert page.eval_on_selector('#tone','e=>e.selectedIndex')==1
     page.fill('#appeal','Почему я должен платить за лифт?')
     page.click('[data-open="record"]')
@@ -335,3 +336,45 @@ with sync_playwright() as pw:
     assert page.evaluate('document.body.scrollWidth')<=360
     assert not errors,errors
     print('Expertise OK')
+    page.set_viewport_size(dict(width=1366,height=768))
+    page.click('nav button:first-of-type')
+    page.evaluate("document.getElementById('topic').value='-1'")
+    page.fill('#appeal','В квартире холодно. Звонила диспетчеру.')
+    page.click('#requestsNav')
+    page.locator('#needs input').last.uncheck()
+    page.click('#measureNav')
+    assert page.locator('#measureContext button').count()==1
+    page.click('#measureContext button')
+    assert 'Акты замеров' in page.input_value('[name=items]')
+    page.on('dialog',lambda msg: msg.accept())
+    for kind,ref in [('request','ст. 58'),('demand','ст. 80'),('caution','ст. 49'),('memo','ст. 57–60'),('decision','ст. 64'),('order','90.1')]:
+        if kind!='request':page.select_option('#measureType',kind)
+        assert page.is_disabled('#measureSave')
+        page.evaluate("""()=>{for(const element of $('measureForm').elements)if(element.name&&!element.value)element.value=element.type==='date'?'2030-10-10':'Тест '+element.name}""")
+        page.click('#measureForm button')
+        draft=page.input_value('#measureText')
+        assert ref in draft and 'ПРОЕКТ' in draft and 'undefined' not in draft
+        if kind=='request':assert 'не является обязательным' in draft and 'журнала обращений' not in draft
+        if kind=='caution':assert 'Тест deadline' not in draft and 'представить' not in draft
+        if kind=='order':assert '10.10.2030' in draft
+        page.check('#measureVerified')
+        assert page.is_enabled('#measureSave')
+        if kind=='order':
+            import zipfile
+            with page.expect_download() as downloaded:
+                page.click('#measureWord')
+            with zipfile.ZipFile(downloaded.value.path()) as doc:
+                assert '10.10.2030' in doc.read('word/document.xml').decode()
+            with page.expect_download() as downloaded:
+                page.click('#measureSave')
+            assert downloaded.value.path().read_text()==draft
+        page.fill('#measureText',draft+' Изменено.')
+        assert page.is_disabled('#measureWord')
+    page.set_viewport_size(dict(width=360,height=800))
+    assert page.evaluate('document.body.scrollWidth')<=360
+    page.click('nav button:first-of-type')
+    page.click('#clearBtn')
+    page.click('#measureNav')
+    assert page.is_visible('#measureEmpty') and not page.input_value('#measureText')
+    assert not errors,errors
+    print('Measures OK')

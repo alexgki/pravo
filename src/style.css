@@ -616,7 +616,7 @@ nav svg{flex-shrink:0}
 nav button.active,nav button:hover,nav #requestsNav:hover,nav #requestsNav.active{background:#484671;color:white;box-shadow:inset 3px 0 #beb7ff}
 nav #requestsNav{order:1}
 nav .refLabel{order:2}
-nav button:not(:first-of-type):not(#requestsNav):not(#reviewNav){order:3}
+nav button:not(:first-of-type):not(#requestsNav):not(#reviewNav):not(#measureNav){order:3}
 nav small{display:block;color:#a6a7c7;font-size:10px;text-transform:uppercase;letter-spacing:1.65px;margin:26px 12px 8px}
 .city{opacity:.42;margin-top:auto;overflow:hidden}
 .city svg{display:block;width:130%}
@@ -715,4 +715,24 @@ nav #reviewNav{order:1}
  #reviewBody section{height:auto;overflow:visible}
  #expertise{padding:12px}
  #reviewNav{grid-column:span 2}
+}
+nav #measureNav{order:1}
+#measureWorkspace{margin-top:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+#measureWorkspace section{min-width:0;height:clamp(410px,calc(100dvh - 245px),850px);padding-right:10px;overflow:auto;overflow-wrap:anywhere}
+#measureWorkspace label{font-size:14px;margin:12px 0}
+#measureWorkspace :is(select,input,textarea){margin-top:5px;font-weight:400;padding:9px}
+#measureWorkspace #measureFields textarea{min-height:84px;height:85px}
+#measureWorkspace #measureText{height:48%;min-height:174px;font:16px/1.5 Georgia,serif;background:#fffefa}
+#measureContext{border-radius:12px;padding:12px;background:#f2effc;font-size:14px}
+#measureContext button{margin-top:10px}
+#measureWorkspace .reviewCheck{display:flex;align-items:center;gap:8px}
+#measureVerified{width:18px;height:18px;flex-shrink:0;accent-color:#5747bd}
+#measures button:disabled{opacity:.5;cursor:default}
+#measureNotice{font-size:14px;color:#764609}
+@media(max-width:850px){
+ #measureWorkspace{grid-template-columns:minmax(0,1fr)}
+ #measureWorkspace section{height:auto;overflow:visible}
+ #measureWorkspace #measureText{height:46dvh}
+ #reviewNav,#measureNav{grid-column:auto}
+ #measures .row{flex-wrap:wrap}
 }

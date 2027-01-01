@@ -142,12 +142,14 @@ $("files").onchange = async (e) => {
       "\nСверьте текст с оригиналом, включая приложения, даты и суммы.";
   }
 };
-$("word").onclick = async () => {
+$("word").onclick = () =>
+  downloadWord($("draft").value, "Проект ответа.docx", "basis");
+async function downloadWord(text, filename, status) {
   try {
     await library("fflate.js");
     const str = fflate.strToU8;
-    const paras = $("draft")
-      .value.split("\n")
+    const paras = text
+      .split("\n")
       .map((s) => {
         const el = document.createElement("span");
         el.textContent = s;
@@ -172,7 +174,7 @@ $("word").onclick = async () => {
       ),
     });
     const a = document.createElement("a");
-    a.download = "Проект ответа.docx";
+    a.download = filename;
     a.href = URL.createObjectURL(
       new Blob([bytes], {
         type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -181,6 +183,6 @@ $("word").onclick = async () => {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 3000);
   } catch (e) {
-    $("basis").textContent = "Ошибка экспорта. " + e.message;
+    $(status).textContent = "Ошибка экспорта. " + e.message;
   }
-};
+}

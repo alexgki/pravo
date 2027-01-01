@@ -321,7 +321,9 @@ function inquiryPlan(rows) {
   function add(id, { recipient, what, why }) {
     if (!groups.has(recipient)) groups.set(recipient, new Map());
     const items = groups.get(recipient);
-    if (!items.has(what)) items.set(what, { topics: new Set(), why });
+    if (!items.has(what))
+      items.set(what, { topics: new Set(), ids: new Set(), why });
+    items.get(what).ids.add(id);
     items.get(what).topics.add(data[id][0]);
   }
   for (const { id, text } of rows) {
@@ -392,6 +394,7 @@ function showPlan() {
       const check = node("input", "", label);
       check.type = "checkbox";
       check.checked = true;
+      check.dataset.topicIds = [...items.get(what).ids].join(",");
       const body = node("span", "", label);
       node("small", [...topics].join(" · "), body);
       node("span", what, body);

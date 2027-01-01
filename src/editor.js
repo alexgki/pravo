@@ -49,6 +49,8 @@ function reset() {
 function choose(i) {
   if (
     (dirty ||
+      measureEdited ||
+      $("measureText").value ||
       hasAssessment() ||
       materialEntries.length ||
       ($("appeal").value && $("progress").textContent)) &&
@@ -56,6 +58,7 @@ function choose(i) {
   )
     return;
   dirty = false;
+  clearMeasure();
   clearExpertise();
   resetMaterials();
   view(false);
