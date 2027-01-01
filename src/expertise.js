@@ -196,22 +196,7 @@ function reviewPage() {
     node("summary", "Общие обстоятельства дела", general);
     node("p", facts, general);
   }
-  const conflict = docs.some((e) => {
-    const units = evidenceUnits(e.body.value, [id]);
-    const claim = evidenceUnits($("appeal").value, [id]);
-    return comparisonIndicators
-      .filter((rule) => rule.ids.includes(id))
-      .some((rule) => {
-        const values = extractIndicators(units, id, rule);
-        return (
-          values.size &&
-          new Set([
-            ...values.keys(),
-            ...extractIndicators(claim, id, rule).keys(),
-          ]).size > 1
-        );
-      });
-  });
+  const conflict = compareSources(id, docs).some(group => group.differs);
   const status = node("p", "", right);
   status.className = "reviewStatus";
   node("h2", "Достаточность сведений", right);

@@ -766,6 +766,12 @@ nav button:first-of-type{order:1}
  #deskTabs{gap:4px}
  #deskTabs button{padding:7px;font-size:13px}
 }
+
+#assistantBox {width:min(820px,94vw);overflow-wrap:anywhere}
+#assistantReport details {border:1px solid #cddfea;border-radius:12px;padding:14px;margin:12px 0}
+#assistantReport summary {cursor:pointer;font-weight:650;color:#13586a}
+#assistantReport p {white-space:pre-line;line-height:1.55}
+#assistantReport .actionNote {background:#e5f6f2;color:#12534e;border-radius:8px;padding:12px}
 </style>
 <header><nav aria-label="Основная навигация"><strong><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21h20M4 21V8l8-5 8 5v13M9 10v2m6-2v2m-6 4v2m6-2v2"/></svg></i> ЖКХ<span>.ПРАВО</span></strong><small>Рабочее место</small><button class="active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H4v16h16V10M10 14l1-4 8-8 3 3-8 8z"/></svg>Конструктор ответа</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Правовая база</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-6 10 6H2M5 12v6m5-6v6m4-6v6m5-6v6M2 21h20"/></svg>Практика</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Шаблоны</button><button id="guide" title="Разъяснения законодателя и правоприменителя"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/></svg>Разъяснения</button><button id="requestsNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H4v16h16V5h-5M9 3h6v4H9zM8 12l1 1 2-2m2 1h3m-8 5h8"/></svg>Запросы</button><small class="refLabel">Справочники</small><button id="reviewNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2l9 4v6q-1 6-9 10-8-4-9-10V6zM8 11l3 3 5-6"/></svg>Правовая экспертиза</button><button id="measureNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM9 10h6m-6 4h6m-6 4h4"/></svg>Меры реагирования</button><button id="deskNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z"/></svg>Рабочий стол</button></nav><div class="city"><svg viewBox="0 0 410 136" fill="#dfebf6" stroke="#90adc8" stroke-width="1.2"><defs><pattern id="win" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M4 4h6v8H4z" fill="#fff"/></pattern></defs><circle cx="288" cy="80" r="67" fill="#cfedea" stroke="none"/><g id="houses"></g><path d="M0 135H410M35 64h38m257-28h41M100 30h43"/><g fill="#94d5ca"><circle cx="65" cy="111" r="14"/><circle cx="180" cy="105" r="19"/><circle cx="356" cy="110" r="16"/></g><path d="M65 110v25m115-32v32m176-25v25"/></svg></div></header>
 <main><div class="hero"><h1 id="heading"></h1><div class="muted" id="sub"></div></div>
@@ -807,7 +813,7 @@ nav button:first-of-type{order:1}
 <div id="tabs"><button id="incoming">Обращение</button><button id="outgoing">Ответ</button></div>
 <article id="inputPanel">
 <div class="row"><b>Обращение гражданина</b><button class="link" id="saveMatter">В реестр</button><button class="link" id="clearBtn">Очистить</button></div>
-<div class="tools"><button data-open="uploadBox">＋ Файлы</button><button data-open="samples">Примеры</button><button data-open="record">Данные проверки</button><button id="materialButton">Материалы проверки</button></div>
+<div class="tools"><button data-open="uploadBox">＋ Файлы</button><button data-open="samples">Примеры</button><button data-open="record">Данные проверки</button><button id="assistantOpen" class="primary">Помощник инспектора</button><button id="materialButton">Материалы проверки</button></div>
 <textarea id="appeal" maxlength="100000" aria-label="Текст обращения" placeholder="Вставьте обращение жителя или выберите пример…"></textarea>
 <div class="row"><small>Удалите ФИО, адрес и другие личные данные</small><small id="count"></small></div>
 <div id="danger" role="alert" hidden>При запахе газа немедленно выйдите из помещения. Не трогайте выключатели. Позвоните 104 или 112 из безопасного места.</div>
@@ -832,6 +838,12 @@ nav button:first-of-type{order:1}
 <small>Ориентиры по ст. 8 и 12 закона № 59-ФЗ. Проверьте специальный порядок, компетенцию, исключения и продление срока. Основания контрольного мероприятия оцените отдельно по ст. 57–60 закона № 248-ФЗ.</small>
 <label for="decision">Вывод по обращению</label><textarea id="decision" placeholder="Какое решение принято и почему"></textarea><label for="facts">Установленные обстоятельства и документы</label><textarea id="facts" placeholder="Только подтверждённые сведения"></textarea><label for="action">Принятые меры</label><textarea id="action" placeholder="Укажите только фактически принятые меры и реквизиты документов"></textarea><label for="appealOrder">Порядок обжалования</label><textarea id="appealOrder" placeholder="Укажите применимый порядок, адресата и срок"></textarea><label for="topic">Дополнительная тема</label><select id="topic"><option value="-1">Определить автоматически</option></select>
 <button class="primary" onclick="this.closest('dialog').close()">Готово</button></dialog><dialog id="sources" aria-label="Основания и проверка"><div class="row"><b>Основания и проверка</b><button class="link" onclick="this.closest('dialog').close()">Закрыть ×</button></div><div id="links"></div><div id="evidence"></div></dialog></section>
+<dialog id="assistantBox" aria-label="Помощник инспектора">
+<div class="row"><b>Помощник инспектора</b><button class="link" onclick="this.closest('dialog').close()">Закрыть ×</button></div>
+<p class="muted">Предварительный разбор по правилам. Сверьте объект, период и условия измерений. Различия в материалах не доказывают нарушение.</p>
+<div id="assistantReport"></div>
+<div class="deskTools"><button id="assistantFile" class="primary">Скачать служебную справку · TXT</button><button id="assistantRequest">Запросы</button><button id="assistantMeasure">Меры реагирования</button></div>
+</dialog>
 <dialog id="materials" aria-label="Материалы проверки">
 <div class="row"><b>Материалы проверки</b><button class="link" onclick="this.closest('dialog').close()">Готово ×</button></div>
 <p>Добавьте обезличенный документ и выберите довод. В проект включаются только отмеченные формулировки. При изменении обращения их нужно подтвердить заново.</p>
@@ -862,7 +874,7 @@ nav button:first-of-type{order:1}
 </section>
 </div></article>
 <article id="expertise" hidden>
-<div class="row"><button id="reviewReturn" class="link">← В конструктор</button><button id="reviewDocuments" class="link">Материалы проверки</button></div>
+<div class="row"><button id="reviewReturn" class="link">← В конструктор</button><button id="assistantReview" class="link">Помощник инспектора</button><button id="reviewDocuments" class="link">Материалы проверки</button></div>
 <div id="reviewUnknown"></div>
 <div id="reviewControls" class="row"><select id="reviewIssue" aria-label="Вопрос для экспертизы"></select><b id="reviewProgress"></b></div>
 <div id="reviewBody"></div>
@@ -5217,22 +5229,7 @@ function reviewPage() {
     node("summary", "Общие обстоятельства дела", general);
     node("p", facts, general);
   }
-  const conflict = docs.some((e) => {
-    const units = evidenceUnits(e.body.value, [id]);
-    const claim = evidenceUnits($("appeal").value, [id]);
-    return comparisonIndicators
-      .filter((rule) => rule.ids.includes(id))
-      .some((rule) => {
-        const values = extractIndicators(units, id, rule);
-        return (
-          values.size &&
-          new Set([
-            ...values.keys(),
-            ...extractIndicators(claim, id, rule).keys(),
-          ]).size > 1
-        );
-      });
-  });
+  const conflict = compareSources(id, docs).some(group => group.differs);
   const status = node("p", "", right);
   status.className = "reviewStatus";
   node("h2", "Достаточность сведений", right);
@@ -6269,5 +6266,107 @@ $("thisMonth").onclick = () => {
 window.addEventListener("storage", () => {
   if (current === 8) deskPage();
 });
+
+// Use the same evidence and conflict rules in the brief and approval gate.
+function compareSources(id, docs) {
+  const sources = [
+    ["Обращение", $("appeal").value],
+    ...docs.map((e, i) => [
+      "Материал " + (i + 1) + " · " + (e.source.value.trim() || "без названия")
+        + (e.confirm.checked ? " (сверен)" : " (не сверен)"), e.body.value,
+    ]),
+  ].map(([label, text]) => [label, evidenceUnits(text, [id])]);
+  return comparisonIndicators.filter(rule => rule.ids.includes(id)).map(rule => {
+    const values = new Set();
+    const lines = [];
+    let documented = false;
+    sources.forEach(([label, units], index) => {
+      for (const [value, raw] of extractIndicators(units, id, rule)) {
+        values.add(value);
+        if (index) documented = true;
+        lines.push(label + " — " + value + " · «" + raw + "»");
+      }
+    });
+    return { label: rule.label, lines, differs: documented && values.size > 1 };
+  }).filter(group => group.lines.length);
+}
+
+function showAssistant() {
+  const box = $("assistantBox"), report = $("assistantReport");
+  report.replaceChildren();
+  const rows = analyse();
+  const manual = +$("topic").value;
+  if (manual >= 0 && !rows.some(r => r.id === manual))
+    rows.push({id: manual, text: ""});
+  const ids = [...new Set(rows.map(r => r.id).filter(id => id >= 0))];
+  const unknown = [...new Set(rows.filter(r => r.id < 0).map(r => r.text))];
+  const unlinked = materialEntries.filter(e => !e.issue.value || !ids.includes(+e.issue.value));
+  const brief = ["СЛУЖЕБНАЯ СПРАВКА · ПРОЕКТ", "Автоматический разбор. Требуется проверка инспектором. Различия не доказывают нарушение."];
+  function line(parent, text, style = "") {
+    node("p", text, parent).className = style;
+    brief.push(text);
+  }
+  if (!ids.length) line(report, "Введите обращение или выберите тему в данных проверки.");
+  if (unknown.length) line(report, "Требуют ручного разбора\n" + unknown.join("\n"), "reviewWarning");
+  if (unlinked.length) line(report, "Без привязки к вопросам — " + unlinked.length + ". Сверьте материалы проверки.", "reviewWarning");
+  const stats = node("b", "", report);
+  let pending = 0;
+  ids.forEach((id, i) => {
+    const relevant = rows.filter(r => r.id === id);
+    const docs = materialEntries.filter(e => e.issue.value === String(id));
+    const state = assessment(id);
+    const groups = compareSources(id, docs);
+    const conflict = groups.some(g => g.differs) && !state.resolved;
+    if (conflict) pending++;
+    const needs = [];
+    for (const [recipient, items] of inquiryPlan(relevant).groups) {
+      for (const [what, {why}] of items)
+        if (!state.checked.has(what)) needs.push(recipient + " — " + what + ". " + why);
+    }
+    const next = conflict ? "Сопоставьте расхождения по источникам."
+      : docs.some(e => !e.confirm.checked) ? "Сверьте материалы с оригиналами."
+      : needs.length ? "Проверьте сведения и определите, что требуется запросить."
+      : state.approved ? "Вывод согласован для проекта ответа."
+      : "Оцените достаточность доказательств и подготовьте вывод.";
+    const title = (i+1) + ". " + data[id][0];
+    const card = node("details", "", report);
+    card.open = ids.length === 1;
+    node("summary", title + (conflict ? " · Расхождение" : "") + " · Осталось проверить " + needs.length, card);
+    brief.push(title);
+    line(card, next, conflict ? "reviewWarning" : "actionNote");
+    const texts = [...new Set(relevant.map(r => r.text).filter(Boolean))];
+    line(card, texts.join("\n") || "Тема указана вручную.");
+    line(card, legalTests.get(id) || data[id][6]);
+    line(card, legalText(id), "muted");
+    for (const group of groups)
+      line(card, group.label + (group.differs ? (state.resolved ? " · различия оценены" : " · разные сведения") : "") + "\n" + group.lines.join("\n"));
+    if (!docs.length) line(card, "Документы не привязаны.");
+    for (const e of docs.filter(e => e.confirm.checked))
+      line(card, "Сверено · " + e.source.value + " — " + e.statement.value);
+    if (needs.length) line(card, "Проверка не отмечена\n" + needs.join("\n"));
+    if (state.approved) line(card, "Проверенный вывод инспектора\n" + state.wording);
+    const open = node("button", "К экспертизе вопроса →", card);
+    open.className = "link";
+    open.onclick = () => { box.close(); selectedIssue = id; page(6); };
+  });
+  stats.textContent = "Тем — " + ids.length + " · С неоценёнными расхождениями — " + pending;
+  $("assistantFile").disabled = !ids.length;
+  $("assistantFile").onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob(["\uFEFF", brief.join("\n\n")], {type:"text/plain;charset=utf-8"}));
+    a.download = "Служебная справка.txt";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  };
+  box.showModal();
+  box.scrollTop = 0;
+}
+$("assistantOpen").onclick = $("assistantReview").onclick = showAssistant;
+$("assistantRequest").onclick = () => { $("assistantBox").close(); page(5); };
+$("assistantMeasure").onclick = () => { $("assistantBox").close(); page(7); };
+$("assistantBox").onclose = () => {
+  $("assistantReport").replaceChildren();
+  $("assistantFile").onclick = null;
+};
 
 </script></html>

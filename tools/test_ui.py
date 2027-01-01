@@ -378,3 +378,27 @@ with sync_playwright() as pw:
     assert page.is_visible('#measureEmpty') and not page.input_value('#measureText')
     assert not errors,errors
     print('Measures OK')
+    page.click('nav button:first-of-type')
+    page.fill('#appeal','В квартире холодно. Нет отопления.')
+    page.evaluate("""() => {
+      for (const n of [16,20]) {
+        addMaterial('Температура воздуха в комнате '+n+' °C.', 'Акт '+n);
+        materialEntries.at(-1).issue.value='1';
+      }
+    }""")
+    page.click('#assistantOpen')
+    assert 'разные сведения' in page.text_content('#assistantReport')
+    assert page.evaluate('assistantBox.scrollWidth <= assistantBox.clientWidth')
+    with page.expect_download() as downloaded:
+        page.click('#assistantFile')
+    brief=downloaded.value.path().read_text()
+    assert '16 °C' in brief and '20 °C' in brief and 'Акт 16' in brief
+    page.locator('#assistantReport details').first.evaluate('(el)=>el.open=true')
+    page.locator('#assistantReport button').first.click()
+    assert page.input_value('#reviewIssue')=='1'
+    assert page.is_visible('#reviewBody .reviewWarning')
+    page.click('#assistantReview')
+    page.click('#assistantRequest')
+    assert page.is_visible('#plan')
+    assert not errors,errors
+    print('Assistant OK')

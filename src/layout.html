@@ -40,7 +40,7 @@
 <div id="tabs"><button id="incoming">Обращение</button><button id="outgoing">Ответ</button></div>
 <article id="inputPanel">
 <div class="row"><b>Обращение гражданина</b><button class="link" id="saveMatter">В реестр</button><button class="link" id="clearBtn">Очистить</button></div>
-<div class="tools"><button data-open="uploadBox">＋ Файлы</button><button data-open="samples">Примеры</button><button data-open="record">Данные проверки</button><button id="materialButton">Материалы проверки</button></div>
+<div class="tools"><button data-open="uploadBox">＋ Файлы</button><button data-open="samples">Примеры</button><button data-open="record">Данные проверки</button><button id="assistantOpen" class="primary">Помощник инспектора</button><button id="materialButton">Материалы проверки</button></div>
 <textarea id="appeal" maxlength="100000" aria-label="Текст обращения" placeholder="Вставьте обращение жителя или выберите пример…"></textarea>
 <div class="row"><small>Удалите ФИО, адрес и другие личные данные</small><small id="count"></small></div>
 <div id="danger" role="alert" hidden>При запахе газа немедленно выйдите из помещения. Не трогайте выключатели. Позвоните 104 или 112 из безопасного места.</div>
@@ -65,6 +65,12 @@
 <small>Ориентиры по ст. 8 и 12 закона № 59-ФЗ. Проверьте специальный порядок, компетенцию, исключения и продление срока. Основания контрольного мероприятия оцените отдельно по ст. 57–60 закона № 248-ФЗ.</small>
 <label for="decision">Вывод по обращению</label><textarea id="decision" placeholder="Какое решение принято и почему"></textarea><label for="facts">Установленные обстоятельства и документы</label><textarea id="facts" placeholder="Только подтверждённые сведения"></textarea><label for="action">Принятые меры</label><textarea id="action" placeholder="Укажите только фактически принятые меры и реквизиты документов"></textarea><label for="appealOrder">Порядок обжалования</label><textarea id="appealOrder" placeholder="Укажите применимый порядок, адресата и срок"></textarea><label for="topic">Дополнительная тема</label><select id="topic"><option value="-1">Определить автоматически</option></select>
 <button class="primary" onclick="this.closest('dialog').close()">Готово</button></dialog><dialog id="sources" aria-label="Основания и проверка"><div class="row"><b>Основания и проверка</b><button class="link" onclick="this.closest('dialog').close()">Закрыть ×</button></div><div id="links"></div><div id="evidence"></div></dialog></section>
+<dialog id="assistantBox" aria-label="Помощник инспектора">
+<div class="row"><b>Помощник инспектора</b><button class="link" onclick="this.closest('dialog').close()">Закрыть ×</button></div>
+<p class="muted">Предварительный разбор по правилам. Сверьте объект, период и условия измерений. Различия в материалах не доказывают нарушение.</p>
+<div id="assistantReport"></div>
+<div class="deskTools"><button id="assistantFile" class="primary">Скачать служебную справку · TXT</button><button id="assistantRequest">Запросы</button><button id="assistantMeasure">Меры реагирования</button></div>
+</dialog>
 <dialog id="materials" aria-label="Материалы проверки">
 <div class="row"><b>Материалы проверки</b><button class="link" onclick="this.closest('dialog').close()">Готово ×</button></div>
 <p>Добавьте обезличенный документ и выберите довод. В проект включаются только отмеченные формулировки. При изменении обращения их нужно подтвердить заново.</p>
@@ -95,7 +101,7 @@
 </section>
 </div></article>
 <article id="expertise" hidden>
-<div class="row"><button id="reviewReturn" class="link">← В конструктор</button><button id="reviewDocuments" class="link">Материалы проверки</button></div>
+<div class="row"><button id="reviewReturn" class="link">← В конструктор</button><button id="assistantReview" class="link">Помощник инспектора</button><button id="reviewDocuments" class="link">Материалы проверки</button></div>
 <div id="reviewUnknown"></div>
 <div id="reviewControls" class="row"><select id="reviewIssue" aria-label="Вопрос для экспертизы"></select><b id="reviewProgress"></b></div>
 <div id="reviewBody"></div>

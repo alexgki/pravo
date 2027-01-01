@@ -765,3 +765,9 @@ nav button:first-of-type{order:1}
  #deskTabs{gap:4px}
  #deskTabs button{padding:7px;font-size:13px}
 }
+
+#assistantBox {width:min(820px,94vw);overflow-wrap:anywhere}
+#assistantReport details {border:1px solid #cddfea;border-radius:12px;padding:14px;margin:12px 0}
+#assistantReport summary {cursor:pointer;font-weight:650;color:#13586a}
+#assistantReport p {white-space:pre-line;line-height:1.55}
+#assistantReport .actionNote {background:#e5f6f2;color:#12534e;border-radius:8px;padding:12px}
