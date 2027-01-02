@@ -40,7 +40,7 @@
 <div id="tabs"><button id="incoming">Обращение</button><button id="outgoing">Ответ</button></div>
 <article id="inputPanel">
 <div class="row"><b>Обращение гражданина</b><button class="link" id="saveMatter">В реестр</button><button class="link" id="clearBtn">Очистить</button></div>
-<div class="tools"><button data-open="uploadBox">＋ Файлы</button><button data-open="samples">Примеры</button><button data-open="record">Данные проверки</button><button id="assistantOpen" class="primary">Помощник инспектора</button><button id="materialButton">Материалы проверки</button></div>
+<div class="tools"><button data-open="uploadBox">＋ Файлы</button><button data-open="samples">Примеры</button><button data-open="record">Данные проверки</button><button id="findingsOpen" onclick="page(6)">Итоги проверки</button><button id="assistantOpen" class="primary">Помощник инспектора</button><button id="materialButton">Материалы проверки</button></div>
 <textarea id="appeal" maxlength="100000" aria-label="Текст обращения" placeholder="Вставьте обращение жителя или выберите пример…"></textarea>
 <div class="row"><small>Удалите ФИО, адрес и другие личные данные</small><small id="count"></small></div>
 <section id="gisCheck" hidden>

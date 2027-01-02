@@ -40,6 +40,7 @@ function hasAssessment() {
   );
 }
 const opinionTypes = {
+  finding: "Итог проверки по доводу",
   explain: "Разъяснение порядка применения нормы",
   missing: "Необходимы дополнительные сведения",
   concern: "Возможны признаки нарушения",
@@ -254,6 +255,7 @@ function reviewPage() {
   for (const [code, label] of Object.entries(opinionTypes))
     choice.add(new Option(label, code));
   choice.value = state.status;
+  const findingBox = state.status === "finding" ? findingForm(right, state, edit) : null;
   const propose = node("button", "Подготовить основу вывода", right);
   propose.className = "link";
   const wording = node("textarea", "", right);
@@ -283,7 +285,15 @@ function reviewPage() {
       : todo.length
         ? "Осталось проверить — " + todo.join(". ") + "."
         : "Все позиции отмечены. Достаточность доказательств оценивает инспектор.";
-    const factual = ["concern", "unproven"].includes(state.status);
+    const factual = ["concern", "unproven", "finding"].includes(state.status);
+    if (findingBox) {
+      const evidence = reviewed.map(e => e.statement.value.trim()).filter(Boolean);
+      if (!evidence.length && ids.length === 1 && facts) evidence.push(facts);
+      propose.hidden = true;
+      wording.readOnly = true;
+      wording.placeholder = "Сверьте материалы и заполните все поля результата.";
+      state.wording = state.generated = wording.value = findingText(id, state.finding, evidence);
+    }
     const result = qualification(id, relevant, state, docs, pending, todo, ids.length > 1);
     const blocked = factual && Boolean(result.gap);
     propose.disabled = !state.status;
@@ -292,7 +302,7 @@ function reviewPage() {
     include.checked = state.approved;
     memo.replaceChildren();
     for (const paragraph of result.memo) node("p", paragraph, memo);
-    feedback.textContent = blocked
+    feedback.textContent = findingBox && !blocked && !state.wording ? "Заполните результат, правовую оценку и сведения о мерах." : blocked
       ? result.gap + (ids.length > 1 ? " Для каждого вопроса нужен свой сверенный материал." : "")
       : state.approved
         ? "При следующем формировании в письмо войдёт только текст вывода."
@@ -314,7 +324,23 @@ function reviewPage() {
     syncMaterialExport();
   }
   choice.onchange = () => {
-    if (state.wording === state.generated) state.wording = wording.value = "";
+    const rebuild = state.status === "finding" || choice.value === "finding";
+    if (choice.value === "finding" && state.wording && state.wording !== state.generated &&
+        !confirm("Заменить введённый вывод результатом проверки?")) {
+      choice.value = state.status;
+      return;
+    }
+    if (rebuild || state.wording === state.generated) state.wording = wording.value = "";
+    if (rebuild) {
+      state.status = choice.value;
+      state.approved = false;
+      stale();
+      syncMaterialExport();
+      const scroll = right.scrollTop;
+      reviewPage();
+      $("reviewBody").lastElementChild.scrollTop = scroll;
+      return;
+    }
     state.status = choice.value;
     edit();
   };

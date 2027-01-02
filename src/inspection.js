@@ -196,6 +196,27 @@ function generate() {
       link("Предостережение · ст. 49", "https://www.consultant.ru/document/cons_doc_LAW_358750/" + procedures.caution.path + "/", $("links"));
     }
   }
+  const findings = [...used].filter(id => assessments.get(id)?.status === "finding");
+  const incomplete = findings.filter(id => !fields.opinions.has(id));
+  if (incomplete.length) {
+    view(false);
+    $("error").textContent = "Завершите и подтвердите итог в правовой экспертизе — " +
+      incomplete.map(id => data[id][0]).join(", ") + ".";
+    return;
+  }
+  if (fields.monitor && findings.includes(30)) {
+    view(false);
+    $("error").textContent = "Для годового отчёта уже выбран вывод по мониторингу. Снимите выбор «Итог проверки по доводу» для отчёта в экспертизе.";
+    return;
+  }
+  if (findings.length) {
+    // Verified statements are already quoted in each structured outcome.
+    const embedded = new Set(materialEntries.filter(e => e.confirm.checked &&
+      e.issue.value && findings.includes(+e.issue.value)).map(e => e.statement.value.trim()));
+    const common = $("facts").value.trim();
+    fields.facts = [...new Set([used.size === 1 && !embedded.size ? "" : common,
+      ...reviewedStatements().filter(t => !embedded.has(t))].filter(Boolean))].join("\n\n");
+  }
   monitorDraft = Boolean(fields.monitor);
   monitorStale = false;
   const ready = used.size || fields.facts || fields.action || fields.decision;
