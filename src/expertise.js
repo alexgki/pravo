@@ -255,7 +255,7 @@ function reviewPage() {
   for (const [code, label] of Object.entries(opinionTypes))
     choice.add(new Option(label, code));
   choice.value = state.status;
-  const findingBox = state.status === "finding" ? findingForm(right, state, edit) : null;
+  const findingBox = state.status === "finding" ? findingForm(right, state, edit, id) : null;
   const propose = node("button", "Подготовить основу вывода", right);
   propose.className = "link";
   const wording = node("textarea", "", right);

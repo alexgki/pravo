@@ -781,6 +781,7 @@ nav button:first-of-type{order:1}
 #findingForm {padding:12px;background:#f1f7fa;border-radius:12px;margin:12px 0}
 #reviewBody #findingForm label {display:grid;grid-template-columns:minmax(0,1fr)}
 #reviewBody #findingForm textarea {min-height:84px}
+#reviewBody #findingForm input {width:100%;height:auto;min-width:0;padding:10px}
 </style>
 <header><nav aria-label="Основная навигация"><strong><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21h20M4 21V8l8-5 8 5v13M9 10v2m6-2v2m-6 4v2m6-2v2"/></svg></i> ЖКХ<span>.ПРАВО</span></strong><small>Рабочее место</small><button class="active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H4v16h16V10M10 14l1-4 8-8 3 3-8 8z"/></svg>Конструктор ответа</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Правовая база</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-6 10 6H2M5 12v6m5-6v6m4-6v6m5-6v6M2 21h20"/></svg>Практика</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Шаблоны</button><button id="guide" title="Разъяснения законодателя и правоприменителя"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/></svg>Разъяснения</button><button id="requestsNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H4v16h16V5h-5M9 3h6v4H9zM8 12l1 1 2-2m2 1h3m-8 5h8"/></svg>Запросы</button><small class="refLabel">Справочники</small><button id="reviewNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2l9 4v6q-1 6-9 10-8-4-9-10V6zM8 11l3 3 5-6"/></svg>Правовая экспертиза</button><button id="measureNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM9 10h6m-6 4h6m-6 4h4"/></svg>Меры реагирования</button><button id="deskNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z"/></svg>Рабочий стол</button></nav><div class="city"><svg viewBox="0 0 410 136" fill="#dfebf6" stroke="#90adc8" stroke-width="1.2"><defs><pattern id="win" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M4 4h6v8H4z" fill="#fff"/></pattern></defs><circle cx="288" cy="80" r="67" fill="#cfedea" stroke="none"/><g id="houses"></g><path d="M0 135H410M35 64h38m257-28h41M100 30h43"/><g fill="#94d5ca"><circle cx="65" cy="111" r="14"/><circle cx="180" cy="105" r="19"/><circle cx="356" cy="110" r="16"/></g><path d="M65 110v25m115-32v32m176-25v25"/></svg></div></header>
 <main><div class="hero"><h1 id="heading"></h1><div class="muted" id="sub"></div></div>
@@ -5151,6 +5152,108 @@ function syncMaterialExport() {
       "Подтверждение сведений изменилось. Сформируйте ответ заново перед выгрузкой.";
 }
 
+// Each option describes a fact verified by the inspector, not a finding of fault.
+function scenarioOptions(id) {
+  const options = {};
+  const add = (key, label, text) => { options[key] = {label, text}; };
+  if (id === 0) {
+    add("floor", "Собственник не пользуется лифтом",
+      "Лифт входит в состав общего имущества дома. В силу статей 39 и 158 ЖК РФ собственник участвует в расходах на его содержание независимо от этажа проживания и фактического пользования лифтом. Поэтому неиспользование лифта не даёт оснований исключить эти расходы из платы.");
+    add("line", "Отдельная строка без повторного начисления",
+      "Стоимость обслуживания лифта выделена в платёжном документе справочно. При определении итоговой суммы эта стоимость учтена однократно.");
+  }
+  if ([0,25,26,37,38,39,40,41,42,43,44,45,52,64,66].includes(id))
+    add("amount", "Сверка начисления с проверенным расчётом", "");
+  if (id === 26)
+    add("rate", "Применена завышенная ставка",
+      "При начислении платы за содержание жилого помещения применена ставка выше установленной для данного дома. В части превышения начисление не соответствует действующему для дома размеру платы.");
+  if ([24,37,38,39,40,42].includes(id)) {
+    add("credit", "Уменьшение платы отражено в расчёте",
+      "По результатам сверки установлено, что перерасчёт учтён при определении итоговой суммы к оплате. Повторное уменьшение платы по тому же основанию за тот же период привело бы к двойному учёту одной корректировки.");
+    add("missing", "Подтверждённое уменьшение платы не учтено",
+      "Основание для уменьшения платы подтверждено материалами проверки. При определении итоговой суммы уменьшение не учтено, в связи с чем размер предъявленной платы подлежит корректировке.");
+  }
+  if ([2,3,4,5,6,7,8,9,10,56,59,65].includes(id)) {
+    add("missed", "Обязательные работы не выполнены в срок",
+      "Установленный срок выполнения обязательных работ истёк. На эту дату работы не выполнены, что свидетельствует о несоблюдении требований к содержанию общего имущества в проверенной части.");
+    add("done", "Объём работ и сроки подтверждены",
+      "Сведения о фактически выполненных работах сопоставлены с обязательным перечнем и графиком. По проверенным работам отклонений от установленного объёма и сроков не выявлено.");
+    add("fixed", "Недостаток устранён после обращения",
+      "Указанный в обращении недостаток устранён. Его устранение подтверждает состояние общего имущества на дату повторной проверки и не исключает необходимости оценить соблюдение сроков выполнения работ.");
+  }
+  if ([1,11,12,13,14,15,16,18,39].includes(id)) {
+    add("deviation", "Нарушение параметров качества зафиксировано",
+      "Зафиксированное отклонение выходит за допустимые пределы, предусмотренные приложением № 1 к Правилам, утверждённым постановлением Правительства РФ от 06.05.2011 № 354. При определении размера снижения платы учитываются характер и продолжительность отклонения.");
+    add("normal", "На момент проверки отклонений нет",
+      "На момент проверки параметры услуги соответствовали требованиям приложения № 1 к Правилам, утверждённым постановлением Правительства РФ от 06.05.2011 № 354. Этот результат характеризует качество услуги на момент проверки и не исключает отклонений в другое время.");
+  }
+  if ([41,42,43,44,45].includes(id)) {
+    add("twice", "Одни и те же расходы учтены дважды",
+      "В итоговую плату повторно включены расходы на один и тот же коммунальный ресурс, потреблённый при содержании общего имущества. При определении размера платы повторно учтённая сумма подлежит исключению.");
+    add("once", "Повторного учёта нет",
+      "Объёмы коммунального ресурса, потреблённого в помещениях и при содержании общего имущества, разграничены. При сверке итоговой суммы повторного предъявления одного и того же объёма к оплате не установлено.");
+    if (id === 42) add("annual", "Ранее начисленные суммы вычтены",
+      "При годовой корректировке из стоимости фактического объёма ресурса, относящегося к помещению, вычтены суммы, начисленные за этот период. К оплате предъявлена только положительная разница.");
+    if (id === 43) add("meter", "Расхождение с журналом ОДПУ",
+      "Показания общедомового прибора учёта, использованные в расчёте, расходятся с данными журнала за те же даты. Для определения суммы корректировки необходимо установить причину расхождения и проверить исходный объём ресурса.");
+    if (id === 44) add("area", "Указана неверная площадь",
+      "При распределении расходов использована площадь, не соответствующая технической документации. Долю расходов по помещению необходимо определить с учётом подтверждённой площади.");
+  }
+  return options;
+}
+
+function kopecks(text) {
+  const match = /^(\d{1,10})(?:[.,](\d{1,2}))?$/.exec((text || "").trim());
+  return match ? Number(match[1]) * 100 + Number((match[2] || "").padEnd(2, "0")) : null;
+}
+function scenarioText(id, f) {
+  const option = scenarioOptions(id)[f.scenario];
+  if (!option || !f.period?.trim()) return "";
+  let text = option.text;
+  if (f.scenario === "amount") {
+    const actual = kopecks(f.charged), expected = kopecks(f.expected);
+    if (actual === null || expected === null) return "";
+    const rub = n => (n / 100).toLocaleString("ru-RU", {minimumFractionDigits:2}) + " руб.";
+    text = "Начислено " + rub(actual) + " По проверенному расчёту размер платы составляет " + rub(expected) + " ";
+    text += actual === expected ? "Расхождений в размере платы не установлено."
+      : "Начисленная сумма " + (actual > expected ? "превышает расчётную на " : "ниже расчётной на ") + rub(Math.abs(actual - expected));
+  }
+  return "Проверенный период — " + f.period.trim().replace(/\.$/, "") + ". " + text;
+}
+
+function scenarioForm(box, id, f, edit) {
+  const options = scenarioOptions(id);
+  if (!Object.keys(options).length) return;
+  const label = node("label", "Установленное обстоятельство", box);
+  const select = node("select", "", label);
+  select.id = "scenario";
+  select.add(new Option("Собственная формулировка", ""));
+  for (const [key, option] of Object.entries(options)) select.add(new Option(option.label, key));
+  select.value = f.scenario || "";
+  const panel = node("div", "", box);
+  function input(parent, key, title, placeholder) {
+    const el = node("input", "", node("label", title, parent));
+    el.id = "case-" + key;
+    el.placeholder = placeholder;
+    el.value = f[key] || "";
+    if (key !== "period") el.inputMode = "decimal";
+    el.oninput = () => { f[key] = el.value; refresh(); edit(); };
+  }
+  input(panel, "period", "Дата или период проверки", "март 2026 года");
+  const amounts = node("div", "", panel);
+  input(amounts, "charged", "Начислено, руб.", "1250,50");
+  input(amounts, "expected", "По проверенному расчёту, руб.", "1100,00");
+  const preview = node("p", "", panel);
+  preview.setAttribute("aria-live", "polite");
+  function refresh() {
+    panel.hidden = !f.scenario;
+    amounts.hidden = f.scenario !== "amount";
+    preview.textContent = scenarioText(id, f) || (!f.period?.trim() ? "Укажите проверенный период." : "Введите обе суммы без пробелов, с точностью до копейки.");
+  }
+  select.onchange = () => { f.scenario = select.value; refresh(); edit(); };
+  refresh();
+}
+
 // Findings are supplied by the inspector, independently for each detected topic.
 const findingLabels = {
   yes: "подтвердился",
@@ -5158,19 +5261,22 @@ const findingLabels = {
   no: "не нашёл подтверждения в проверенных материалах",
 };
 function findingText(id, f, evidence) {
-  if (!findingLabels[f.outcome] || !f.reason?.trim() || !f.action ||
+  const auto = scenarioText(id, f);
+  if ((f.scenario && !auto) || ((!auto || f.outcome === "partly") && !f.reason?.trim())) return "";
+  if (!findingLabels[f.outcome] || !f.action ||
       !f.detail?.trim() || !evidence.length) return "";
   const sentence = text => text.trim().replace(/([^.!?»])$/, "$1.");
   return [
     "По вопросу " + matters[id] + " сообщаем следующее.",
     ...new Set(evidence.map(sentence)),
-    sentence(f.reason),
+    ...(auto ? [auto] : []),
+    ...(f.reason?.trim() ? [sentence(f.reason)] : []),
     (f.action === "none" ? "Меры реагирования не принимались. " : "") + sentence(f.detail),
     "Таким образом, довод по вопросу " + matters[id] + " " + findingLabels[f.outcome] + ".",
   ].join("\n\n");
 }
 
-function findingForm(parent, state, edit) {
+function findingForm(parent, state, edit, id) {
   const box = node("div", "", parent);
   box.id = "findingForm";
   const f = state.finding ??= {};
@@ -5193,8 +5299,9 @@ function findingForm(parent, state, edit) {
     };
   }
   node("small", "В вывод войдут сверенные формулировки материалов этого вопроса. Для одной темы можно указать обстоятельства в данных проверки.", box);
+  scenarioForm(box, id, f, edit);
   field("outcome", "Довод заявителя", findingLabels);
-  field("reason", "Правовая оценка. Как норма применяется к проверенным фактам? При частичном подтверждении укажите, в какой части.");
+  field("reason", "Правовая оценка или дополнение к готовому тексту. При частичном подтверждении обязательно уточните, в какой части.");
   field("action", "Меры по этому вопросу", {taken:"Приняты", none:"Не принимались"});
   field("detail", "Укажите принятые меры и реквизиты либо объясните причину непринятия мер.");
   node("small", "Предварительный текст для ответа", box);
@@ -5458,7 +5565,7 @@ function reviewPage() {
   for (const [code, label] of Object.entries(opinionTypes))
     choice.add(new Option(label, code));
   choice.value = state.status;
-  const findingBox = state.status === "finding" ? findingForm(right, state, edit) : null;
+  const findingBox = state.status === "finding" ? findingForm(right, state, edit, id) : null;
   const propose = node("button", "Подготовить основу вывода", right);
   propose.className = "link";
   const wording = node("textarea", "", right);

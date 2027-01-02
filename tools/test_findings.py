@@ -28,7 +28,7 @@ with sync_playwright() as pw:
         ('3','no','none','График уборки соблюдён.','Основания для вмешательства отсутствуют.')]:
         page.select_option('#reviewIssue',topic)
         page.select_option('#reviewBody select[aria-label="Предварительная оценка"]','finding')
-        checks=page.locator('#reviewBody input')
+        checks=page.locator('#reviewBody input[type=checkbox]')
         for i in range(checks.count()-1):
             checks.nth(i).check()
         page.select_option('#finding-outcome',outcome)
@@ -52,3 +52,32 @@ with sync_playwright() as pw:
     assert page.evaluate("""() => data.every((d,i)=>findingText(i,{outcome:'partly',reason:'Причина',action:'none',detail:'Оценка'},['Источник']).includes('подтвердился частично.'))""")
     assert not errors,errors
     print('Findings OK')
+    page.click('#reviewNav')
+    page.select_option('#reviewIssue','3')
+    page.select_option('#scenario','done')
+    page.fill('#case-period','март 2026 года')
+    page.fill('#finding-reason','')
+    checks=page.locator('#reviewBody input[type=checkbox]')
+    assert checks.last.is_disabled()  # partial finding needs a specific explanation
+    page.select_option('#finding-outcome','no')
+    checks.last.check()
+    page.click('#reviewReturn')
+    page.click('#make')
+    text=page.input_value('#draft')
+    assert 'Проверенный период — март 2026 года.' in text
+    assert 'отклонений от установленного объёма и сроков не выявлено' in text
+    assert 'График уборки соблюдён.' not in text
+    assert page.evaluate("""() => {
+      const amount=(charged,expected)=>scenarioText(41,{scenario:"amount",period:"март",charged,expected});
+      return amount("100,20","99.99").includes("0,21 руб.") &&
+        amount("0","0").includes("Расхождений") && amount("0","1").includes("ниже") &&
+        !amount("1,234","0") && !amount("-1","0") && !amount("","0") &&
+        !scenarioText(3,{scenario:"twice",period:"март"}) &&
+        data.every((d,i)=>Object.keys(scenarioOptions(i)).every(scenario=>
+          scenarioText(i,{scenario,period:"март",charged:"1",expected:"0"}).includes("март")));
+    }""")
+    page.click('#reviewNav')
+    page.select_option('#scenario','')
+    assert page.is_disabled('#save')
+    assert not errors,errors
+    print('Scenarios OK')

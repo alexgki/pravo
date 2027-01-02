@@ -780,3 +780,4 @@ nav button:first-of-type{order:1}
 #findingForm {padding:12px;background:#f1f7fa;border-radius:12px;margin:12px 0}
 #reviewBody #findingForm label {display:grid;grid-template-columns:minmax(0,1fr)}
 #reviewBody #findingForm textarea {min-height:84px}
+#reviewBody #findingForm input {width:100%;height:auto;min-width:0;padding:10px}
