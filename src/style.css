@@ -772,3 +772,4 @@ nav button:first-of-type{order:1}
 #assistantReport p {white-space:pre-line;line-height:1.55}
 #assistantReport .actionNote {background:#e5f6f2;color:#12534e;border-radius:8px;padding:12px}
 #assistantReport .caseMentions p {border-left:3px solid #65afa8;padding-left:12px}
+#qualificationMemo p {white-space:pre-line;overflow-wrap:anywhere}

@@ -68,13 +68,11 @@ function showAssistant() {
     line(card, next, conflict ? "reviewWarning" : "actionNote");
     const texts = [...new Set(relevant.map(r => r.text).filter(Boolean))];
     line(card, texts.join("\n") || "Тема указана вручную.");
-    line(card, legalTests.get(id) || data[id][6]);
-    line(card, legalText(id), "muted");
+    const result = qualification(id, relevant, state, docs, conflict, needs, ids.length > 1);
+    for (const paragraph of result.memo) line(card, paragraph);
     for (const group of groups)
       line(card, group.label + (group.differs ? (state.resolved ? " · различия оценены" : " · разные сведения") : "") + "\n" + group.lines.join("\n"));
     if (!docs.length) line(card, "Документы не привязаны.");
-    for (const e of docs.filter(e => e.confirm.checked))
-      line(card, "Сверено · " + e.source.value + " — " + e.statement.value);
     if (needs.length) line(card, "Проверка не отмечена\n" + needs.join("\n"));
     if (state.approved) line(card, "Проверенный вывод инспектора\n" + state.wording);
     const open = node("button", "К экспертизе вопроса →", card);

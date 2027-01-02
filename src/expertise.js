@@ -197,6 +197,10 @@ function reviewPage() {
     node("p", facts, general);
   }
   const conflict = compareSources(id, docs).some(group => group.differs);
+  const panel = node("details", "", left);
+  node("summary", "Правовая квалификация и проект заключения", panel);
+  const memo = node("div", "", panel);
+  memo.id = "qualificationMemo";
   const status = node("p", "", right);
   status.className = "reviewStatus";
   node("h2", "Достаточность сведений", right);
@@ -280,14 +284,16 @@ function reviewPage() {
         ? "Осталось проверить — " + todo.join(". ") + "."
         : "Все позиции отмечены. Достаточность доказательств оценивает инспектор.";
     const factual = ["concern", "unproven"].includes(state.status);
-    const blocked =
-      factual && (pending || todo.length || (!reviewed.length && !facts));
+    const result = qualification(id, relevant, state, docs, pending, todo, ids.length > 1);
+    const blocked = factual && Boolean(result.gap);
     propose.disabled = !state.status;
     include.disabled = !state.status || !state.wording.trim() || blocked;
     if (include.disabled) state.approved = false;
     include.checked = state.approved;
+    memo.replaceChildren();
+    for (const paragraph of result.memo) node("p", paragraph, memo);
     feedback.textContent = blocked
-      ? "Для оценки по существу требуется сверить сведения, разрешить расхождения и подтвердить материалы или указать обстоятельства в данных проверки."
+      ? result.gap + (ids.length > 1 ? " Для каждого вопроса нужен свой сверенный материал." : "")
       : state.approved
         ? "При следующем формировании в письмо войдёт только текст вывода."
         : "Служебные отметки и предварительная оценка в письмо не переносятся.";

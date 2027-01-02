@@ -307,6 +307,7 @@ with sync_playwright() as pw:
     page.locator('#reviewBody input').first.check()
     assert include.is_disabled()
     page.check('.reviewWarning input')
+    assert "ст. 49 Закона" in page.text_content("#qualificationMemo")
     include.check()
     page.select_option('#reviewIssue','3')
     page.select_option('#reviewBody select','missing')
@@ -315,6 +316,7 @@ with sync_playwright() as pw:
     page.click('#reviewReturn')
     page.click('#make')
     draft=page.input_value('#draft')
+    assert 'Пределы полномочий' not in draft and 'Оцените условия предостережения' not in draft
     assert draft.count('Контрольный вывод по отоплению.')==1 and 'График уборки подъезда, журналы' not in draft
     assert 'не все выводы' in page.inner_text('#basis')
     page.click('#reviewNav')
@@ -393,6 +395,7 @@ with sync_playwright() as pw:
         page.click('#assistantFile')
     brief=downloaded.value.path().read_text()
     assert '16 °C' in brief and '20 °C' in brief and 'Акт 16' in brief
+    assert "Пределы полномочий" in brief
     page.locator('#assistantReport details:not(.caseMentions)').first.evaluate('(el)=>el.open=true')
     page.locator('#assistantReport details:not(.caseMentions) button').first.click()
     assert page.input_value('#reviewIssue')=='1'
@@ -420,3 +423,11 @@ with sync_playwright() as pw:
     assert '29.02.2024 · Материал' in downloaded.value.path().read_text()
     assert not errors,errors
     print('Chronology OK')
+    assert page.evaluate("data.every((d,i)=>qualificationRoutes.filter(([ids])=>ids.includes(i)).length===1)")
+    assert page.evaluate("""() => {
+      $("facts").value="Общие обстоятельства";
+      const state={status:"concern"};
+      const check=(docs, multiple)=>qualification(1, [], state, docs, false, [], multiple);
+      return !!check([],true).gap && !check([],false).gap &&
+        !!check([{confirm:{checked:false}}],false).gap;
+    }""")
