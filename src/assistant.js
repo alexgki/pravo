@@ -41,6 +41,7 @@ function showAssistant() {
   if (unknown.length) line(report, "Требуют ручного разбора\n" + unknown.join("\n"), "reviewWarning");
   if (unlinked.length) line(report, "Без привязки к вопросам — " + unlinked.length + ". Сверьте материалы проверки.", "reviewWarning");
   const stats = node("b", "", report);
+  const mentions = showChronology(report, brief);
   let pending = 0;
   ids.forEach((id, i) => {
     const relevant = rows.filter(r => r.id === id);
@@ -81,7 +82,7 @@ function showAssistant() {
     open.onclick = () => { box.close(); selectedIssue = id; page(6); };
   });
   stats.textContent = "Тем — " + ids.length + " · С неоценёнными расхождениями — " + pending;
-  $("assistantFile").disabled = !ids.length;
+  $("assistantFile").disabled = !ids.length && !mentions;
   $("assistantFile").onclick = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob(["\uFEFF", brief.join("\n\n")], {type:"text/plain;charset=utf-8"}));

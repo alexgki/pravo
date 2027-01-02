@@ -393,8 +393,8 @@ with sync_playwright() as pw:
         page.click('#assistantFile')
     brief=downloaded.value.path().read_text()
     assert '16 °C' in brief and '20 °C' in brief and 'Акт 16' in brief
-    page.locator('#assistantReport details').first.evaluate('(el)=>el.open=true')
-    page.locator('#assistantReport button').first.click()
+    page.locator('#assistantReport details:not(.caseMentions)').first.evaluate('(el)=>el.open=true')
+    page.locator('#assistantReport details:not(.caseMentions) button').first.click()
     assert page.input_value('#reviewIssue')=='1'
     assert page.is_visible('#reviewBody .reviewWarning')
     page.click('#assistantReview')
@@ -402,3 +402,21 @@ with sync_playwright() as pw:
     assert page.is_visible('#plan')
     assert not errors,errors
     print('Assistant OK')
+    page.click('nav button:first-of-type')
+    page.fill('#appeal','05.03.2024 начислено за февраль 2024 года 1 250,50 руб. по адресу ул. Мира, д. 5. Постановление Правительства РФ от 13.08.2006 № 491.')
+    page.evaluate("addMaterial('Осмотр 29 февраля 2024 года. Ошибка 31.02.2024.', 'Акт № 12-А от 2024-03-01')")
+    page.click('#assistantOpen')
+    cards=page.locator('.caseMentions')
+    dates=cards.first.text_content()
+    assert dates.index('29.02.2024')<dates.index('01.03.2024')<dates.index('05.03.2024')
+    assert 'Хронология · 3' in dates,dates
+    fields=cards.last.text_content()
+    for item in ['Адрес · ул. Мира, д. 5','Период · за февраль 2024','Сумма · 1 250,50 руб.', 'Номер · № 12-А','ссылка на акт · 13.08.2006']:
+        assert item in fields,fields
+    cards.first.locator('summary').click()
+    assert page.evaluate('assistantBox.scrollWidth <= assistantBox.clientWidth')
+    with page.expect_download() as downloaded:
+        page.click('#assistantFile')
+    assert '29.02.2024 · Материал' in downloaded.value.path().read_text()
+    assert not errors,errors
+    print('Chronology OK')
