@@ -39,6 +39,7 @@ data.forEach((d, i) => {
   );
 });
 function reset() {
+  monitorChanged(true);
   $("danger").hidden = !/запах.{0,10}газ|пахнет газ|утечк.{0,12}газ/i.test(
     $("appeal").value,
   );
@@ -62,6 +63,7 @@ function choose(i, approved = false) {
   forgetMatter();
   clearMeasure();
   clearExpertise();
+  monitorDraft = monitorStale = false;
   resetMaterials();
   view(false);
   $("facts").value = "";

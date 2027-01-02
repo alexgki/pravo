@@ -150,6 +150,7 @@ function analyse() {
         !ids.includes(67)
       )
         ids.push(67);
+      if (ids.includes(30) && !/иные сведения|другие сведения/.test(s)) ids = ids.filter(i => i !== 33);
       if (ids.includes(67)) {
         if (/акт.{0,6}сверк/.test(s)) ids = ids.filter((i) => i !== 25);
         ids = ids.filter((i) => ![41, 43, 50, 52].includes(i));

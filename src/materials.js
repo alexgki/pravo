@@ -192,7 +192,7 @@ $("materialFiles").onchange = async (e) => {
 // A previously generated draft may still contain a statement that was withdrawn.
 let draftMaterials = [];
 function syncMaterialExport() {
-  const outdated =
+  const outdated = monitorStale ||
     exportedOpinions.some((t) => !approvedOpinions().includes(t)) ||
     draftMaterials.some((text) => !reviewedStatements().includes(text));
   for (const id of ["copy", "word", "save", "print"]) $(id).disabled = outdated;

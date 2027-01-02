@@ -43,6 +43,15 @@
 <div class="tools"><button data-open="uploadBox">＋ Файлы</button><button data-open="samples">Примеры</button><button data-open="record">Данные проверки</button><button id="assistantOpen" class="primary">Помощник инспектора</button><button id="materialButton">Материалы проверки</button></div>
 <textarea id="appeal" maxlength="100000" aria-label="Текст обращения" placeholder="Вставьте обращение жителя или выберите пример…"></textarea>
 <div class="row"><small>Удалите ФИО, адрес и другие личные данные</small><small id="count"></small></div>
+<section id="gisCheck" hidden>
+<b>ГИС ЖКХ · годовой отчёт</b>
+<small>Внесите проверенные сведения по конкретному дому. Приложение не подключено к ГИС ЖКХ.</small>
+<div class="caseGrid"><label>Отчётный год<input id="gisYear" type="number" min="2025" placeholder="2025"></label><label>Дата мониторинга<input type="date" id="gisDate"></label></div>
+<label>Результат мониторинга<select id="gisResult"><option value="">Не указан</option><option value="posted">Отчёт размещён</option><option value="absent">Отчёт не размещён</option></select></label>
+<div id="gisMeasure" hidden><label>Предостережение<select id="gisResponse"><option value="">Выберите фактический результат</option><option value="none">Не объявлено</option><option value="issued">Объявлено, основания проверены</option></select></label>
+<div id="gisNotice" hidden><div class="caseGrid"><label>Дата объявления<input type="date" id="gisIssued"></label><label>Номер<input id="gisNumber" maxlength="80"></label></div></div>
+<small>Проверьте срок, период управления и передачу из региональной системы. Иные меры внесите в «Данные проверки».</small></div>
+</section>
 <div id="danger" role="alert" hidden>При запахе газа немедленно выйдите из помещения. Не трогайте выключатели. Позвоните 104 или 112 из безопасного места.</div>
 <button class="primary" id="returnEditor" onclick="page(0)" hidden>К конструктору ответа →</button><div class="controls"><select id="tone" aria-label="Стиль ответа"><option>Простым языком</option><option selected>Юридический</option></select>
 <button class="primary" id="make">Сформировать ответ →</button></div><p id="error" role="alert"></p></article>

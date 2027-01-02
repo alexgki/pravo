@@ -774,6 +774,10 @@ nav button:first-of-type{order:1}
 #assistantReport .actionNote {background:#e5f6f2;color:#12534e;border-radius:8px;padding:12px}
 #assistantReport .caseMentions p {border-left:3px solid #65afa8;padding-left:12px}
 #qualificationMemo p {white-space:pre-line;overflow-wrap:anywhere}
+#gisCheck {background:#f1f7fa;border-radius:12px;padding:12px;margin:10px 0}
+#gisCheck small,#gisCheck label {display:block;margin:6px 0}
+#gisCheck input,#gisCheck select {width:100%;min-width:0}
+.planning #gisCheck {display:none}
 </style>
 <header><nav aria-label="Основная навигация"><strong><i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 21h20M4 21V8l8-5 8 5v13M9 10v2m6-2v2m-6 4v2m6-2v2"/></svg></i> ЖКХ<span>.ПРАВО</span></strong><small>Рабочее место</small><button class="active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4H4v16h16V10M10 14l1-4 8-8 3 3-8 8z"/></svg>Конструктор ответа</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></svg>Правовая база</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l10-6 10 6H2M5 12v6m5-6v6m4-6v6m5-6v6M2 21h20"/></svg>Практика</button><button ><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Шаблоны</button><button id="guide" title="Разъяснения законодателя и правоприменителя"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v13H9l-5 4zM8 9h8m-8 4h5"/></svg>Разъяснения</button><button id="requestsNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5H4v16h16V5h-5M9 3h6v4H9zM8 12l1 1 2-2m2 1h3m-8 5h8"/></svg>Запросы</button><small class="refLabel">Справочники</small><button id="reviewNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 2l9 4v6q-1 6-9 10-8-4-9-10V6zM8 11l3 3 5-6"/></svg>Правовая экспертиза</button><button id="measureNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM9 10h6m-6 4h6m-6 4h4"/></svg>Меры реагирования</button><button id="deskNav"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 3h7v10H3zM14 3h7v6h-7zM3 17h7v4H3zM14 13h7v8h-7z"/></svg>Рабочий стол</button></nav><div class="city"><svg viewBox="0 0 410 136" fill="#dfebf6" stroke="#90adc8" stroke-width="1.2"><defs><pattern id="win" width="17" height="17" patternUnits="userSpaceOnUse"><path d="M4 4h6v8H4z" fill="#fff"/></pattern></defs><circle cx="288" cy="80" r="67" fill="#cfedea" stroke="none"/><g id="houses"></g><path d="M0 135H410M35 64h38m257-28h41M100 30h43"/><g fill="#94d5ca"><circle cx="65" cy="111" r="14"/><circle cx="180" cy="105" r="19"/><circle cx="356" cy="110" r="16"/></g><path d="M65 110v25m115-32v32m176-25v25"/></svg></div></header>
 <main><div class="hero"><h1 id="heading"></h1><div class="muted" id="sub"></div></div>
@@ -818,6 +822,15 @@ nav button:first-of-type{order:1}
 <div class="tools"><button data-open="uploadBox">＋ Файлы</button><button data-open="samples">Примеры</button><button data-open="record">Данные проверки</button><button id="assistantOpen" class="primary">Помощник инспектора</button><button id="materialButton">Материалы проверки</button></div>
 <textarea id="appeal" maxlength="100000" aria-label="Текст обращения" placeholder="Вставьте обращение жителя или выберите пример…"></textarea>
 <div class="row"><small>Удалите ФИО, адрес и другие личные данные</small><small id="count"></small></div>
+<section id="gisCheck" hidden>
+<b>ГИС ЖКХ · годовой отчёт</b>
+<small>Внесите проверенные сведения по конкретному дому. Приложение не подключено к ГИС ЖКХ.</small>
+<div class="caseGrid"><label>Отчётный год<input id="gisYear" type="number" min="2025" placeholder="2025"></label><label>Дата мониторинга<input type="date" id="gisDate"></label></div>
+<label>Результат мониторинга<select id="gisResult"><option value="">Не указан</option><option value="posted">Отчёт размещён</option><option value="absent">Отчёт не размещён</option></select></label>
+<div id="gisMeasure" hidden><label>Предостережение<select id="gisResponse"><option value="">Выберите фактический результат</option><option value="none">Не объявлено</option><option value="issued">Объявлено, основания проверены</option></select></label>
+<div id="gisNotice" hidden><div class="caseGrid"><label>Дата объявления<input type="date" id="gisIssued"></label><label>Номер<input id="gisNumber" maxlength="80"></label></div></div>
+<small>Проверьте срок, период управления и передачу из региональной системы. Иные меры внесите в «Данные проверки».</small></div>
+</section>
 <div id="danger" role="alert" hidden>При запахе газа немедленно выйдите из помещения. Не трогайте выключатели. Позвоните 104 или 112 из безопасного места.</div>
 <button class="primary" id="returnEditor" onclick="page(0)" hidden>К конструктору ответа →</button><div class="controls"><select id="tone" aria-label="Стиль ответа"><option>Простым языком</option><option selected>Юридический</option></select>
 <button class="primary" id="make">Сформировать ответ →</button></div><p id="error" role="alert"></p></article>
@@ -1200,8 +1213,8 @@ const extra = [
     5,
     "Отчёт управляющей организации",
     "Где найти годовой отчёт УК?",
-    "отчет.*(ук|управляющ|дом)|годовой отчет",
-    "ст. 162, ч. 11",
+    "отчет.*(ук|управляющ|дом|договор.{0,15}управлен|гис ж[кх][кх])|годовой отчет|(?:ук |управляющ|гис ж[кх][кх]).{0,100}отчет(?!н)",
+    "ст. 161, ч. 10.1",
     "Проверьте раздел отчётности по вашему дому в ГИС ЖКХ. Для поиска укажите отчётный год и организацию, которая управляла домом в этот период.",
     "Проверьте публикацию отчёта и период управления.",
   ],
@@ -1584,6 +1597,7 @@ function analyse() {
         !ids.includes(67)
       )
         ids.push(67);
+      if (ids.includes(30) && !/иные сведения|другие сведения/.test(s)) ids = ids.filter(i => i !== 33);
       if (ids.includes(67)) {
         if (/акт.{0,6}сверк/.test(s)) ids = ids.filter((i) => i !== 25);
         ids = ids.filter((i) => ![41, 43, 50, 52].includes(i));
@@ -2073,6 +2087,7 @@ data.forEach((d, i) => {
   );
 });
 function reset() {
+  monitorChanged(true);
   $("danger").hidden = !/запах.{0,10}газ|пахнет газ|утечк.{0,12}газ/i.test(
     $("appeal").value,
   );
@@ -2096,6 +2111,7 @@ function choose(i, approved = false) {
   forgetMatter();
   clearMeasure();
   clearExpertise();
+  monitorDraft = monitorStale = false;
   resetMaterials();
   view(false);
   $("facts").value = "";
@@ -2151,6 +2167,64 @@ $("save").onclick = () => {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 };
 
+// Inputs are inspector attestations, never inferred from the complaint.
+let monitorDraft = false, monitorStale = false;
+function monitorChanged(clear = false) {
+  const box = $("gisCheck");
+  if (clear) {
+    for (const field of box.querySelectorAll("input,select")) field.value = "";
+    const text = normal($("appeal").value);
+    box.hidden = !data[30][3](text);
+  }
+  const absent = $("gisResult").value === "absent";
+  $("gisMeasure").hidden = !absent;
+  if (!absent) $("gisResponse").value = "";
+  $("gisNotice").hidden = $("gisResponse").value !== "issued";
+  if ($("gisNotice").hidden) $("gisNumber").value = $("gisIssued").value = "";
+  if (monitorDraft && $("draft").value) {
+    monitorStale = true;
+    syncMaterialExport();
+  }
+  $("error").textContent = "";
+}
+function monitorConclusion(formal) {
+  const result = $("gisResult").value;
+  const day = $("gisDate").value;
+  const year = +$("gisYear").value;
+  const response = $("gisResponse").value;
+  const issued = $("gisIssued").value;
+  const number = $("gisNumber").value.trim().replace(/^№\s*/, "");
+  const fmt = date => date.split("-").reverse().join(".");
+  if (!result) return {error:"Укажите результат мониторинга ГИС ЖКХ. Сведения из жалобы требуют проверки."};
+  if (!day || day > todayISO() || !Number.isInteger(year) || year < 2025 || year >= +day.slice(0,4))
+    return {error:"Укажите прошедший отчётный год с 2025 года и фактическую дату мониторинга не позднее сегодняшней. Для более ранних периодов требуется отдельная проверка редакции закона."};
+  const absent = result === "absent";
+  const late = day > (year + 1) + "-03-31";
+  if (absent && !response) return {error:"Укажите, объявлено ли предостережение по факту отсутствия отчёта."};
+  if (absent && response === "issued") {
+    if (!late) return {error:"На дату мониторинга первый квартал ещё не завершён. Отсутствие отчёта не подтверждает просрочку."};
+    if (!number || !issued || issued < day || issued > todayISO())
+      return {error:"Проверьте номер и дату предостережения. Для этой меры дата должна быть не ранее мониторинга и не позднее сегодняшней."};
+  }
+  const report = "отчёт управляющей организации о деятельности по управлению Вашим многоквартирным домом за " + year + " год";
+  const finding = formal
+    ? "По результатам мониторинга ГИС ЖКХ, проведённого " + fmt(day) + ", установлено, что " + report + (absent ? " в системе не размещён." : " размещён в системе.")
+    : fmt(day) + " Инспекция проверила сведения в ГИС ЖКХ. На эту дату " + report + (absent ? " в системе отсутствовал." : " был размещён в системе.");
+  let conclusion = "Таким образом, на дату мониторинга довод об отсутствии отчёта в ГИС ЖКХ " + (absent ? "подтвердился." : "не подтвердился.");
+  if (!absent) conclusion += " Наличие отчёта на указанную дату не позволяет судить о своевременности его размещения без проверки даты публикации.";
+  else if (!late) conclusion += " Вместе с тем срок размещения отчёта истекает 31 марта " + (year + 1) + " года. На дату мониторинга этот срок ещё не истёк.";
+  else conclusion += " Установленный срок размещения отчёта истёк 31 марта " + (year + 1) + " года.";
+  let measure = "";
+  if (absent && response === "issued") {
+    measure = formal
+      ? "Согласно части 1 статьи 8 Федерального закона от 31.07.2020 № 248-ФЗ профилактические мероприятия, направленные на снижение риска причинения вреда (ущерба), имеют приоритет перед контрольными (надзорными) мероприятиями."
+      : "По закону меры по предупреждению нарушений имеют приоритет перед контрольными мероприятиями (часть 1 статьи 8 Федерального закона от 31.07.2020 № 248-ФЗ).";
+    measure += "\n\nВ связи с выявленными признаками нарушения обязательных требований на основании части 1 статьи 49 указанного Федерального закона управляющей организации объявлено предостережение о недопустимости нарушения обязательных требований от " + fmt(issued) + " № " + number + ".";
+  }
+  return {finding, conclusion, measure};
+}
+$("gisCheck").addEventListener("input", () => monitorChanged());
+
 const official = [
   "В соответствии с пунктом 1 части 1 статьи 36 Жилищного кодекса Российской Федерации лифты, обслуживающие более одного помещения в многоквартирном доме, относятся к общему имуществу собственников помещений в таком доме.\n\nВ силу части 1 статьи 39 и части 1 статьи 158 указанного Кодекса каждый собственник помещения участвует в расходах на содержание общего имущества соразмерно своей доле в праве общей собственности на него.",
   "Качество отопления определяется по температуре воздуха в жилом помещении. Для определения размера снижения платы учитываются продолжительность нарушения и величина отклонения, подтверждённые актом либо иными допустимыми доказательствами.",
@@ -2182,7 +2256,7 @@ const official = [
   "Участники долевой собственности несут расходы соразмерно долям. При отсутствии соглашения порядок участия в оплате может быть определён судом.",
   "Выбор управляющей организации относится к компетенции общего собрания собственников. При смене организации учитываются порядок принятия решения и основания прекращения действующего договора управления.",
   "Для получения сведений о принятых решениях следует установить дату и повестку собрания, а также проверить размещение документов в ГИС ЖКХ. Предоставление копий осуществляется с соблюдением требований о защите персональных данных.",
-  "Управляющая организация обязана представить отчёт об исполнении договора в предусмотренном законом порядке. Для проверки исполнения обязанности устанавливаются отчётный период и факт размещения отчёта в ГИС ЖКХ.",
+  "В соответствии с частью 10.1 статьи 161 Жилищного кодекса Российской Федерации управляющая организация в течение первого квартала представляет собственникам помещений отчёт о деятельности по управлению многоквартирным домом за предыдущий год. Отчёт размещается в ГИС ЖКХ непосредственно либо через региональную информационную систему при условии его автоматизированного размещения в ГИС ЖКХ.",
   "Обязанность по внесению взносов определяется с учётом даты включения дома в региональную программу, установленного срока возникновения обязанности и предусмотренных законом исключений. Право на компенсацию оценивается отдельно.",
   "Плановый период проведения работ устанавливается региональной программой капитального ремонта применительно к каждому виду работ. Ближайшие мероприятия конкретизируются краткосрочным планом реализации программы.",
 ];
@@ -2333,13 +2407,31 @@ function generate() {
       .filter((id) => assessments.get(id)?.approved)
       .map((id) => [id, assessments.get(id).wording.trim()]),
   );
+  if (used.has(30) && !$("gisCheck").hidden &&
+      ($("gisResult").value || /не размещ|не опубликов|отсутств|нет (?:годового )?отчета|отчета нет|не вижу|не вылож|не найден|не могу найти|не представлен|не размест|не загруж|не отображ|не опубликован|не предостав/.test(normal($("appeal").value)))) {
+    const check = monitorConclusion(formal);
+    if (check.error) {
+      view(false);
+      $("error").textContent = check.error;
+      $("gisCheck").scrollIntoView({block:"center"});
+      return;
+    }
+    fields.monitor = check;
+    link("Отчётность · ч. 10.1 ст. 161 ЖК РФ", "https://www.consultant.ru/document/cons_doc_LAW_51057/71c7149b7b2a7693ca3f88b93580da0a5376e041/", $("links"));
+    if (check.measure) {
+      link("Приоритет профилактики · ст. 8", "https://www.consultant.ru/document/cons_doc_LAW_358750/a0335f80459edc9afd8aa550a122be1f48f7bc2f/", $("links"));
+      link("Предостережение · ст. 49", "https://www.consultant.ru/document/cons_doc_LAW_358750/" + procedures.caution.path + "/", $("links"));
+    }
+  }
+  monitorDraft = Boolean(fields.monitor);
+  monitorStale = false;
   const ready = used.size || fields.facts || fields.action || fields.decision;
   $("basis").textContent = !ready
     ? "Тема не определена. Добавьте её в данных проверки или напишите ответ вручную."
     : missing.size
       ? "Часть текста не распознана. Сверьте проект с обращением в разделе «Основания и проверка»."
       : "Сверьте выводы и факты перед отправкой.";
-  if (formal && ready && !fields.decision && !fields.opinions.size)
+  if (formal && ready && !fields.monitor && !fields.decision && !fields.opinions.size)
     $("basis").textContent +=
       " Введите вывод по делу в разделе «Данные проверки».";
   if ([...used].some((id) => courtPoint(id) && !courtExcerpt(courtPoint(id))))
@@ -3103,6 +3195,11 @@ function composeLetter(ids, formal, fields = {}, details = []) {
   const norms = new Set(),
     points = new Set();
   for (const id of ids) {
+    if (id === 30 && fields.monitor) {
+      sections.push(formal ? official[id] : "Управляющая организация обязана до конца марта представить собственникам отчёт за прошлый год и разместить его в ГИС ЖКХ. Это можно сделать и через региональную систему, если она автоматически передаёт отчёт в ГИС ЖКХ (часть 10.1 статьи 161 ЖК РФ).");
+      sections.push(fields.monitor.finding);
+      continue;
+    }
     if (id === 28 && temporary) {
       norms.add("ч. 17 ст. 161 ЖК РФ");
       sections.push(
@@ -3168,28 +3265,25 @@ function composeLetter(ids, formal, fields = {}, details = []) {
         [...norms].join(".\n") +
         ".",
     );
+  if (fields.monitor?.measure) sections.push(fields.monitor.measure);
   if (action) sections.push("Принятые меры\n" + action);
   if (appealOrder) sections.push("Порядок обжалования\n" + appealOrder);
   const reviewed = fields.opinions?.size;
-  const result =
-    (reviewed
-      ? [
-          ...new Set([...fields.opinions.values(), decision].filter(Boolean)),
-        ].join("\n\n")
-      : decision) ||
-    ids
-      .map((id) =>
-        id === 28 && temporaryOnly
-          ? temporaryResult
-          : (formal && formalResults[id]) || conclusions[data[id][0]],
-      )
-      .filter(Boolean)
-      .join(formal ? "\n\n" : " ") ||
-    action ||
-    facts;
+  // Keep the conclusion for every other issue when only one has been reviewed.
+  const outcomes = ids.map(id => {
+    if (id === 30 && fields.monitor) return fields.monitor.conclusion;
+    if (fields.opinions?.has(id)) return fields.opinions.get(id);
+    if (decision) return "";
+    if (id === 28 && temporaryOnly) return temporaryResult;
+    return (formal && formalResults[id]) || conclusions[data[id][0]];
+  });
+  if (fields.monitor) outcomes.push(fields.opinions?.get(30));
+  outcomes.push(decision);
+  const result = [...new Set(outcomes.filter(Boolean))]
+    .join(formal || reviewed || fields.monitor ? "\n\n" : " ") || action || facts;
   if (result && (ids.length || decision)) {
     if (!formal) sections.push("Итог\n" + result);
-    else if (decision || reviewed) sections.push(result);
+    else if (fields.monitor || decision || reviewed) sections.push(result);
     else if (/^[А-ЯЁ]{2}|^Вы[ ,]|^Ваш/.test(result)) sections.push(result);
     else
       sections.push(
@@ -5024,7 +5118,7 @@ $("materialFiles").onchange = async (e) => {
 // A previously generated draft may still contain a statement that was withdrawn.
 let draftMaterials = [];
 function syncMaterialExport() {
-  const outdated =
+  const outdated = monitorStale ||
     exportedOpinions.some((t) => !approvedOpinions().includes(t)) ||
     draftMaterials.some((text) => !reviewedStatements().includes(text));
   for (const id of ["copy", "word", "save", "print"]) $(id).disabled = outdated;

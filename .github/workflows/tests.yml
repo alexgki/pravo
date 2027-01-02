@@ -15,4 +15,5 @@ jobs:
       - run: python tools/build.py
       - run: python tools/test_analysis.py
       - run: python tools/test_ui.py
+      - run: python tools/test_monitor.py
       - run: python tools/test_desk.py

@@ -92,6 +92,11 @@ function composeLetter(ids, formal, fields = {}, details = []) {
   const norms = new Set(),
     points = new Set();
   for (const id of ids) {
+    if (id === 30 && fields.monitor) {
+      sections.push(formal ? official[id] : "Управляющая организация обязана до конца марта представить собственникам отчёт за прошлый год и разместить его в ГИС ЖКХ. Это можно сделать и через региональную систему, если она автоматически передаёт отчёт в ГИС ЖКХ (часть 10.1 статьи 161 ЖК РФ).");
+      sections.push(fields.monitor.finding);
+      continue;
+    }
     if (id === 28 && temporary) {
       norms.add("ч. 17 ст. 161 ЖК РФ");
       sections.push(
@@ -157,28 +162,25 @@ function composeLetter(ids, formal, fields = {}, details = []) {
         [...norms].join(".\n") +
         ".",
     );
+  if (fields.monitor?.measure) sections.push(fields.monitor.measure);
   if (action) sections.push("Принятые меры\n" + action);
   if (appealOrder) sections.push("Порядок обжалования\n" + appealOrder);
   const reviewed = fields.opinions?.size;
-  const result =
-    (reviewed
-      ? [
-          ...new Set([...fields.opinions.values(), decision].filter(Boolean)),
-        ].join("\n\n")
-      : decision) ||
-    ids
-      .map((id) =>
-        id === 28 && temporaryOnly
-          ? temporaryResult
-          : (formal && formalResults[id]) || conclusions[data[id][0]],
-      )
-      .filter(Boolean)
-      .join(formal ? "\n\n" : " ") ||
-    action ||
-    facts;
+  // Keep the conclusion for every other issue when only one has been reviewed.
+  const outcomes = ids.map(id => {
+    if (id === 30 && fields.monitor) return fields.monitor.conclusion;
+    if (fields.opinions?.has(id)) return fields.opinions.get(id);
+    if (decision) return "";
+    if (id === 28 && temporaryOnly) return temporaryResult;
+    return (formal && formalResults[id]) || conclusions[data[id][0]];
+  });
+  if (fields.monitor) outcomes.push(fields.opinions?.get(30));
+  outcomes.push(decision);
+  const result = [...new Set(outcomes.filter(Boolean))]
+    .join(formal || reviewed || fields.monitor ? "\n\n" : " ") || action || facts;
   if (result && (ids.length || decision)) {
     if (!formal) sections.push("Итог\n" + result);
-    else if (decision || reviewed) sections.push(result);
+    else if (fields.monitor || decision || reviewed) sections.push(result);
     else if (/^[А-ЯЁ]{2}|^Вы[ ,]|^Ваш/.test(result)) sections.push(result);
     else
       sections.push(

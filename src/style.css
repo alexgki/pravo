@@ -773,3 +773,7 @@ nav button:first-of-type{order:1}
 #assistantReport .actionNote {background:#e5f6f2;color:#12534e;border-radius:8px;padding:12px}
 #assistantReport .caseMentions p {border-left:3px solid #65afa8;padding-left:12px}
 #qualificationMemo p {white-space:pre-line;overflow-wrap:anywhere}
+#gisCheck {background:#f1f7fa;border-radius:12px;padding:12px;margin:10px 0}
+#gisCheck small,#gisCheck label {display:block;margin:6px 0}
+#gisCheck input,#gisCheck select {width:100%;min-width:0}
+.planning #gisCheck {display:none}
